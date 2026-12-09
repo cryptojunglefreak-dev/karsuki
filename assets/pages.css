@@ -138,3 +138,47 @@ a.product-card { text-decoration: none; color: inherit; display: block; }
   .pg-main { aspect-ratio: 4 / 3; max-height: 52vh; }
   .pg-thumbs { grid-auto-columns: 72px; }
 }
+
+/* ---- Shop: lead time, Add to cart (Shopify Buy Button), payment note ---- */
+.product-page .pp-buy-wrap { margin: 22px 0 18px; padding: 18px 0 0; border-top: 1px solid rgba(255,255,255,.08); }
+.product-page .pp-lead { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-family: "Chakra Petch", "Inter", sans-serif; font-size: .78rem; letter-spacing: .06em; color: #cfd2d8; }
+.product-page .pp-lead .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red, #d30000); box-shadow: 0 0 0 4px rgba(211,0,0,.18); flex: none; }
+.product-page .pp-buy { min-height: 0; }
+.product-page .pp-buy-wrap.is-live .pp-buy { min-height: 64px; }
+.product-page .pp-pay { margin: 10px 0 0; font-size: .78rem; line-height: 1.5; color: var(--muted, #8a8d94); max-width: 46ch; }
+.product-page .pp-buy-wrap.is-live ~ .pp-actions .btn-primary { background: transparent; border: 1px solid rgba(255,255,255,.25); color: #fff; }
+
+/* ---- Bank-transfer price ---- */
+.product-page .pp-transfer { margin: -12px 0 22px; font-size: .86rem; color: #cfd2d8; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.product-page .pp-transfer .ptr-v { font-family: "Chakra Petch", "Inter", sans-serif; font-weight: 700; color: #fff; font-size: 1rem; }
+.product-page .pp-transfer .ptr-tag { font-family: "Chakra Petch", "Inter", sans-serif; font-size: .6rem; font-weight: 700; letter-spacing: .12em; color: #fff; border: 1px solid var(--red, #d30000); padding: 3px 8px; border-radius: 999px; }
+
+/* ---- Order form ---- */
+.order-sec { padding-top: 0; scroll-margin-top: 90px; }
+.order-card { background: linear-gradient(180deg, #121212, #0c0c0c); border: 1px solid rgba(255,255,255,.08); padding: clamp(24px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(24px, 4vw, 56px); }
+.order-head .section-title { margin: 6px 0 14px; }
+.order-lead { color: #bfc2c8; line-height: 1.6; margin: 0 0 12px; max-width: 42ch; }
+.order-lead.small { display: flex; align-items: center; gap: 10px; font-family: "Chakra Petch", "Inter", sans-serif; font-size: .78rem; letter-spacing: .05em; color: #cfd2d8; }
+.order-lead .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red, #d30000); box-shadow: 0 0 0 4px rgba(211,0,0,.18); flex: none; }
+.of-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.of-f { display: flex; flex-direction: column; gap: 6px; margin: 0; min-width: 0; }
+.of-f[hidden] { display: none; }
+.of-wide { grid-column: 1 / -1; }
+.of-f > span, .of-radios legend { font-family: "Chakra Petch", "Inter", sans-serif; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: #9a9da4; font-weight: 600; }
+.of-f input, .of-f select, .of-f textarea { background: #0a0a0a; border: 1px solid #333; color: #fff; padding: 12px 14px; font: inherit; font-size: .95rem; border-radius: 0; width: 100%; }
+.of-f input:focus, .of-f select:focus, .of-f textarea:focus { outline: none; border-color: var(--red, #d30000); }
+.of-radios { border: 0; padding: 0; display: flex; flex-flow: row wrap; gap: 10px 22px; }
+.of-radios legend { padding: 0; margin-bottom: 8px; width: 100%; }
+.of-radios label { display: inline-flex; align-items: center; gap: 8px; color: #e6e6e6; font-size: .92rem; cursor: pointer; }
+.of-radios em { font-style: normal; color: #fff; background: var(--red, #d30000); font-size: .65rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 4px; }
+.of-radios input, .of-consent input { accent-color: var(--red, #d30000); width: 16px; height: 16px; }
+.of-consent { display: flex; gap: 10px; align-items: flex-start; font-size: .82rem; color: #a9acb2; line-height: 1.5; }
+.of-consent input { margin-top: 2px; flex: none; }
+.of-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 22px; }
+.of-actions .btn[disabled] { opacity: .6; pointer-events: none; }
+.of-msg { margin: 0; font-size: .9rem; }
+.of-msg.ok { color: #7fd58a; }
+.of-msg.err { color: #ff6b6b; }
+.of-hp { position: absolute; left: -9999px; opacity: 0; }
+@media (max-width: 860px) { .order-card { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .of-grid { grid-template-columns: 1fr; } }

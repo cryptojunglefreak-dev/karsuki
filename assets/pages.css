@@ -182,3 +182,42 @@ a.product-card { text-decoration: none; color: inherit; display: block; }
 .of-hp { position: absolute; left: -9999px; opacity: 0; }
 @media (max-width: 860px) { .order-card { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .of-grid { grid-template-columns: 1fr; } }
+
+/* ---- Buy now: payment badges + checkout dialog ---- */
+.pay-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.pay-badges .pb { height: 26px; min-width: 44px; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; background: #fff; color: #111; font: 700 .72rem/1 "Inter", Arial, sans-serif; letter-spacing: .02em; }
+.pay-badges .pb-visa { color: #1a1f71; font-style: italic; font-weight: 900; letter-spacing: .04em; }
+.pay-badges .pb-mc i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; background: #eb001b; }
+.pay-badges .pb-mc i + i { background: #f79e1b; margin-left: -6px; mix-blend-mode: multiply; }
+.pay-badges .pb-apple, .pay-badges .pb-g { background: #000; color: #fff; border: 1px solid #444; }
+.pay-badges .pb-pp { color: #003087; font-style: italic; font-weight: 800; }
+.pay-badges .pb-secure { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; font-size: .74rem; color: #9fd8a8; }
+.buy-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; padding: 0; border: 1px solid rgba(255,255,255,.12); background: #0f0f10; color: #fff; }
+.buy-dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(3px); }
+.buy-dialog form { position: relative; padding: 30px clamp(20px, 4vw, 34px) 26px; }
+.buy-x { position: absolute; top: 10px; right: 12px; background: none; border: 0; color: #aaa; font-size: 28px; line-height: 1; cursor: pointer; }
+.buy-x:hover { color: #fff; }
+.buy-h { font-family: "Oswald", sans-serif; font-size: 1.7rem; margin: 6px 0 18px; text-transform: uppercase; letter-spacing: .02em; }
+.buy-sum { margin: 20px 0 10px; border-top: 1px solid rgba(255,255,255,.1); }
+.buy-sum > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07); font-size: .92rem; color: #cfd2d8; }
+.buy-sum dt, .buy-sum dd { margin: 0; }
+.buy-sum dd { font-family: "Chakra Petch", "Inter", sans-serif; font-weight: 700; color: #fff; white-space: nowrap; }
+.buy-sum .tot { font-size: 1.05rem; color: #fff; }
+.buy-sum .tot dd { color: var(--red, #d30000); font-size: 1.25rem; }
+.buy-lead { display: flex; align-items: center; gap: 10px; font-size: .78rem; color: #bfc2c8; margin: 12px 0; }
+.buy-lead .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red, #d30000); flex: none; }
+.buy-msg { min-height: 1em; margin: 0 0 10px; font-size: .86rem; }
+.buy-msg.err { color: #ff8a8a; }
+.buy-msg a { color: #fff; text-decoration: underline; }
+.buy-pay { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 10px; }
+.buy-pay[disabled] { opacity: .45; cursor: not-allowed; }
+.buy-note { margin: 12px 0 0; font-size: .74rem; color: #8f9298; line-height: 1.5; }
+.buy-note a { color: #cfd2d8; }
+.footer-legal a { color: inherit; text-decoration: underline; }
+.legal { max-width: 820px; }
+.legal h2 { font-family: "Oswald", sans-serif; font-size: 1.25rem; text-transform: uppercase; margin: 30px 0 10px; }
+.legal p, .legal li { color: #cfd2d8; line-height: 1.7; }
+.legal a { color: #fff; }
+.legal-updated { color: #8a8d94; font-size: .85rem; }
+.legal-box { border: 1px solid rgba(255,255,255,.15); padding: 16px 20px; }
+.ty-check { width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(46,160,67,.15); color: #6fdc85; }

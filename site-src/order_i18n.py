@@ -102,3 +102,101 @@ T = {
  "fMail":"주문 내용이 입력된 이메일 앱이 열렸습니다. 보내기를 눌러주세요.",
  "fErr":"오류가 발생했습니다. info@karsuki.com 으로 이메일을 보내주세요."},
 }
+
+# =======================================================================
+# BUY NOW (card / Apple Pay / Google Pay) via Stripe Checkout + Cloudflare Worker
+# =======================================================================
+# Address of the Cloudflare Worker, e.g. "https://karsuki-checkout.<you>.workers.dev"
+# Empty = no "Buy now" button (the bank-transfer form keeps working).
+PAY_ENDPOINT = ""
+
+# Company details for the footer and legal pages (Terms, Returns, Privacy).
+# The legal links appear in the footer once "name" is filled in.
+COMPANY = {
+    "name": "KARSUKI – Łukasz Dzierżyk",
+    "address": "Mszczonkowska 35, 05-555 Tarczyn, Poland",
+    "nip": "",           # Polish tax ID (NIP)
+    "vat_eu": "",        # EU VAT number, e.g. PL1234567890
+    "email": "info@karsuki.com",
+    "phone": "+48 535 709 000",
+}
+
+# Packed crate weight per option, kg (shipping tier = total order weight)
+WEIGHTS = {"wrc:kit": 75, "kit22b:kit": 70, "bumpers:front": 15, "bumpers:rear": 14,
+           "bumpers:both": 29, "wing:wing": 12, "fullset:set": 130}
+TIERS = [20, 50, 100, 200]          # upper limits in kg; heavier -> use the form
+ZONES = {
+  "PL":   ["PL"],
+  "EU1":  ["DE","CZ","SK","AT","LT","LV","EE","HU","DK","NL","BE","LU"],
+  "EU2":  ["FR","IT","ES","PT","IE","SE","FI","GR","RO","BG","HR","SI","CY","MT"],
+  "EUX":  ["GB","CH","NO","IS","LI"],
+  "ASIA": ["JP","KR","CN","HK","TW","SG","TH","MY","VN","PH","ID","MO","BN"],
+  "ME":   ["AE","SA","QA","KW","BH","OM","IL"],
+  "NA":   ["US","CA"],
+  "OC":   ["AU","NZ"],
+  "ROW":  ["IN","TR","ZA","BR","MX","CL"],
+}
+RATES = {   # EUR per tier (<=20, <=50, <=100, <=200 kg)
+  "PL": [40, 60, 100, 150],     "EU1": [90, 140, 230, 330],   "EU2": [130, 190, 300, 440],
+  "EUX": [180, 260, 420, 600],  "ASIA": [400, 650, 1000, 1450], "ME": [380, 600, 950, 1350],
+  "NA": [450, 750, 1100, 1600], "OC": [500, 800, 1250, 1800], "ROW": [550, 900, 1400, 2000],
+}
+
+PAY_T = {
+"en": {"buyNow":"Buy now","payTransferBtn":"Bank transfer −3%","buyTitle":"Secure checkout","fCountryShip":"Delivery country",
+  "selectCountry":"Select country","sumShipping":"Crated shipping from Poland","sumTotal":"Total","payBtn":"Pay securely",
+  "loading":"Calculating…","securePay":"Secure payment by Stripe",
+  "redirectNote":"You will continue on Stripe's secure payment page. Your card details never reach KARSUKI.",
+  "termsNote":"By paying you accept our Terms and Returns policy.","terms":"Terms","returns":"Returns","privacy":"Privacy",
+  "tooHeavy":"This order is too large for online checkout. Please use the bank transfer form and we will quote the freight.",
+  "quoteErr":"Shipping could not be calculated. Please try again or use the bank transfer form.",
+  "close":"Close",
+  "tyTitle":"Thank you for your order","tyText":"Your payment has been received. Your invoice will arrive by email shortly. Production takes 1–4 weeks, and we will email you the tracking number when your crate ships.","tyHome":"Back to KARSUKI"},
+"ja": {"buyNow":"今すぐ購入","payTransferBtn":"銀行振込で3%割引","buyTitle":"安全なお支払い","fCountryShip":"お届け先の国",
+  "selectCountry":"国を選択","sumShipping":"ポーランドからの木箱配送","sumTotal":"合計","payBtn":"安全に支払う",
+  "loading":"計算中…","securePay":"Stripeによる安全な決済",
+  "redirectNote":"Stripeの安全な決済ページに移動します。カード情報がKARSUKIに渡ることはありません。",
+  "termsNote":"お支払いにより、利用規約と返品ポリシーに同意したものとみなされます。","terms":"利用規約","returns":"返品","privacy":"プライバシー",
+  "tooHeavy":"このご注文はオンライン決済には大きすぎます。銀行振込フォームをご利用ください。送料をお見積もりします。",
+  "quoteErr":"送料を計算できませんでした。もう一度お試しいただくか、銀行振込フォームをご利用ください。",
+  "close":"閉じる",
+  "tyTitle":"ご注文ありがとうございます","tyText":"お支払いを確認しました。請求書はまもなくメールで届きます。製作には1〜4週間かかり、発送時に追跡番号をメールでお知らせします。","tyHome":"KARSUKIに戻る"},
+"zh": {"buyNow":"立即购买","payTransferBtn":"银行转账优惠3%","buyTitle":"安全结账","fCountryShip":"收货国家",
+  "selectCountry":"选择国家","sumShipping":"从波兰装箱运输","sumTotal":"合计","payBtn":"安全付款",
+  "loading":"计算中…","securePay":"由 Stripe 提供安全支付",
+  "redirectNote":"您将进入 Stripe 安全支付页面，您的卡信息不会经过 KARSUKI。",
+  "termsNote":"付款即表示您接受我们的条款和退货政策。","terms":"条款","returns":"退货","privacy":"隐私",
+  "tooHeavy":"此订单超出在线结账范围，请使用银行转账表单，我们将为您报运费。",
+  "quoteErr":"无法计算运费，请重试或使用银行转账表单。",
+  "close":"关闭",
+  "tyTitle":"感谢您的订购","tyText":"我们已收到您的付款，发票将很快通过邮件发送。生产需要1–4周，发货时我们会通过邮件发送追踪号码。","tyHome":"返回 KARSUKI"},
+"vi": {"buyNow":"Mua ngay","payTransferBtn":"Chuyển khoản −3%","buyTitle":"Thanh toán an toàn","fCountryShip":"Quốc gia nhận hàng",
+  "selectCountry":"Chọn quốc gia","sumShipping":"Vận chuyển đóng thùng từ Ba Lan","sumTotal":"Tổng cộng","payBtn":"Thanh toán an toàn",
+  "loading":"Đang tính…","securePay":"Thanh toán bảo mật bởi Stripe",
+  "redirectNote":"Bạn sẽ tiếp tục trên trang thanh toán bảo mật của Stripe. Thông tin thẻ không bao giờ đến KARSUKI.",
+  "termsNote":"Khi thanh toán, bạn đồng ý với Điều khoản và Chính sách đổi trả của chúng tôi.","terms":"Điều khoản","returns":"Đổi trả","privacy":"Quyền riêng tư",
+  "tooHeavy":"Đơn hàng này quá lớn để thanh toán trực tuyến. Vui lòng dùng biểu mẫu chuyển khoản, chúng tôi sẽ báo giá vận chuyển.",
+  "quoteErr":"Không tính được phí vận chuyển. Vui lòng thử lại hoặc dùng biểu mẫu chuyển khoản.",
+  "close":"Đóng",
+  "tyTitle":"Cảm ơn bạn đã đặt hàng","tyText":"Chúng tôi đã nhận được thanh toán. Hóa đơn sẽ được gửi qua email trong giây lát. Sản xuất mất 1–4 tuần, chúng tôi sẽ email mã vận đơn khi hàng được gửi đi.","tyHome":"Quay lại KARSUKI"},
+"th": {"buyNow":"ซื้อเลย","payTransferBtn":"โอนเงิน ลด 3%","buyTitle":"ชำระเงินอย่างปลอดภัย","fCountryShip":"ประเทศปลายทาง",
+  "selectCountry":"เลือกประเทศ","sumShipping":"ค่าขนส่งบรรจุลังจากโปแลนด์","sumTotal":"ยอดรวม","payBtn":"ชำระเงินอย่างปลอดภัย",
+  "loading":"กำลังคำนวณ…","securePay":"ชำระเงินปลอดภัยผ่าน Stripe",
+  "redirectNote":"คุณจะไปต่อที่หน้าชำระเงินที่ปลอดภัยของ Stripe ข้อมูลบัตรของคุณจะไม่ถูกส่งถึง KARSUKI",
+  "termsNote":"การชำระเงินถือว่าคุณยอมรับข้อกำหนดและนโยบายการคืนสินค้าของเรา","terms":"ข้อกำหนด","returns":"การคืนสินค้า","privacy":"ความเป็นส่วนตัว",
+  "tooHeavy":"คำสั่งซื้อนี้ใหญ่เกินกว่าจะชำระออนไลน์ได้ กรุณาใช้แบบฟอร์มโอนเงิน แล้วเราจะเสนอราคาค่าขนส่ง",
+  "quoteErr":"ไม่สามารถคำนวณค่าขนส่งได้ กรุณาลองอีกครั้งหรือใช้แบบฟอร์มโอนเงิน",
+  "close":"ปิด",
+  "tyTitle":"ขอบคุณสำหรับคำสั่งซื้อ","tyText":"เราได้รับการชำระเงินแล้ว ใบแจ้งหนี้จะส่งถึงอีเมลของคุณในไม่ช้า การผลิตใช้เวลา 1–4 สัปดาห์ และเราจะส่งเลขพัสดุทางอีเมลเมื่อจัดส่ง","tyHome":"กลับสู่ KARSUKI"},
+"ko": {"buyNow":"바로 구매","payTransferBtn":"은행 송금 3% 할인","buyTitle":"안전한 결제","fCountryShip":"배송 국가",
+  "selectCountry":"국가 선택","sumShipping":"폴란드발 크레이트 배송","sumTotal":"합계","payBtn":"안전하게 결제",
+  "loading":"계산 중…","securePay":"Stripe 안전 결제",
+  "redirectNote":"Stripe의 안전한 결제 페이지에서 계속됩니다. 카드 정보는 KARSUKI에 전달되지 않습니다.",
+  "termsNote":"결제 시 이용약관 및 반품 정책에 동의하는 것으로 간주됩니다.","terms":"이용약관","returns":"반품","privacy":"개인정보",
+  "tooHeavy":"이 주문은 온라인 결제에 비해 너무 큽니다. 은행 송금 양식을 이용해 주시면 운송비를 견적해 드립니다.",
+  "quoteErr":"배송비를 계산할 수 없습니다. 다시 시도하거나 은행 송금 양식을 이용해 주세요.",
+  "close":"닫기",
+  "tyTitle":"주문해 주셔서 감사합니다","tyText":"결제가 확인되었습니다. 인보이스가 곧 이메일로 발송됩니다. 제작에는 1–4주가 소요되며, 발송 시 운송장 번호를 이메일로 보내드립니다.","tyHome":"KARSUKI로 돌아가기"},
+}
+for _l, _d in PAY_T.items():
+    T[_l].update(_d)

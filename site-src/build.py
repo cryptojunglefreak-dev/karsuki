@@ -313,6 +313,7 @@ def render(lang, slug, *, title, desc, keywords, ogtype, ogimage, ogalt, jsonld,
         "{{ROOT}}": page_url(lang, ""),
         "{{LANGSWITCH}}": lang_switch(lang, slug),
         "{{SHOPCFG}}": shop_cfg(lang),
+        "{{LEGAL}}": legal_footer(lang),
     }
     for k, v in repl.items():
         doc = doc.replace(k, v)
@@ -601,6 +602,125 @@ def order_section(lang, kid):
       % (esc(k["title"]), esc(OI.WEB3FORMS_KEY), esc(OI.ORDER_EMAIL), esc(k["title"]), lang, canon(lang, k["slug"]),
          "".join(o_html), esc(pay_val), disc))
 
+import legal_pages as LP
+
+try:
+    STRIPE = json.load(open(os.path.join(HERE, "stripe_ids.json"), encoding="utf-8"))
+except Exception:
+    STRIPE = {"links": {}}
+
+def pay_live():
+    return bool(STRIPE.get("links"))
+
+def legal_footer(lang):
+    c = OI.COMPANY
+    if not c.get("name"):
+        return ""
+    bits = [esc(c["name"])]
+    if c.get("address"): bits.append(esc(c["address"]))
+    if c.get("nip"): bits.append("NIP " + esc(c["nip"]))
+    links = " · ".join('<a href="%s">%s</a>' % (page_url(lang, s), t(lang, s)) for s in ("terms", "returns", "privacy"))
+    return '<p class="footer-fine footer-legal">%s<br />%s</p>' % (" · ".join(bits), links)
+
+PAY_BADGES = ('<div class="pay-badges" aria-label="Payment methods">'
+  '<span class="pb pb-visa">VISA</span><span class="pb pb-mc"><i></i><i></i></span>'
+  '<span class="pb pb-apple">&#63743; Pay</span><span class="pb pb-g">G Pay</span>'
+  '<span class="pb pb-pp">PayPal</span>'
+  '<span class="pb-secure"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{t:securePay}}</span></div>')
+
+def product_actions(lang, kid):
+    if pay_live():
+        return ('<div class="pp-actions reveal"><button type="button" class="btn btn-primary magnetic" data-buy-open>{{t:buyNow}}</button>'
+                '<a href="#order" class="btn btn-ghost">{{t:payTransferBtn}}</a></div>' + PAY_BADGES)
+    return ('<div class="pp-actions reveal"><a href="#order" class="btn btn-primary magnetic">{{t:orderNow}}</a>'
+            '<a href="{{ROOT}}contact/" class="btn btn-ghost">{{t:enquireKit}}</a></div>')
+
+def all_countries():
+    out = []
+    for z in OI.ZONES.values():
+        out += z
+    return out
+
+def buy_dialog(lang, kid):
+    k = KITS[kid]
+    opts = "".join('<option value="%s" data-price="%d">%s — %s</option>'
+                   % (key, price, esc(labels.get(lang) or labels.get("en") or k["title"]), eur(price))
+                   for key, price, labels in OI.OPTIONS[kid])
+    keys = [o[0] for o in OI.OPTIONS[kid]]
+    cfg = {"lang": lang, "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
+           "weights": {key: OI.WEIGHTS["%s:%s" % (kid, key)] for key in keys},
+           "links": {key: {z: STRIPE["links"].get("%s:%s|%s" % (kid, key, z)) for z in OI.ZONES} for key in keys}}
+    return (
+      '<dialog id="buy-dialog" class="buy-dialog" aria-labelledby="buy-title">'
+      '<form method="dialog" novalidate>'
+      '<button type="button" class="buy-x" data-buy-close aria-label="{{t:close}}">&times;</button>'
+      '<p class="eyebrow"><span class="tick"></span><span>{{t:buyTitle}}</span></p>'
+      '<h2 id="buy-title" class="buy-h">%s</h2>'
+      '<div class="of-grid">'
+      '<label class="of-f of-wide"><span>{{t:fVariant}}</span><select name="option">%s</select></label>'
+      '<label class="of-f of-wide"><span>{{t:fCountryShip}}</span><select name="country" required><option value="">{{t:selectCountry}}</option></select></label>'
+      '</div>'
+      '<dl class="buy-sum"><div><dt>%s</dt><dd data-sum="product">—</dd></div>'
+      '<div><dt>{{t:sumShipping}}</dt><dd data-sum="shipping">—</dd></div>'
+      '<div class="tot"><dt>{{t:sumTotal}}</dt><dd data-sum="total">—</dd></div></dl>'
+      '<p class="buy-lead"><span class="dot"></span>{{t:leadTime}}</p>'
+      '<p class="buy-msg" role="status" aria-live="polite"></p>'
+      '<button type="submit" class="btn btn-primary buy-pay" data-pay disabled>'
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> {{t:payBtn}}</button>'
+      '[[BADGES]]'
+      '<p class="buy-note">{{t:redirectNote}} <a href="%s" target="_blank">{{t:terms}}</a> · <a href="%s" target="_blank">{{t:returns}}</a></p>'
+      '</form></dialog>'
+      '<script>window.KARSUKI_PAY = %s;</script>'
+      % (esc(k["title"]), opts, esc(k["title"]), page_url(lang, "terms"), page_url(lang, "returns"),
+         json.dumps(cfg, ensure_ascii=False))).replace('[[BADGES]]', PAY_BADGES)
+
+def build_thanks(lang):
+    content = ('<section class="section subpage thanks-page"><div class="container" style="text-align:center;max-width:720px">'
+               '<div class="ty-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'
+               '<h1 class="section-title">{{t:tyTitle}}</h1><p class="section-lead">{{t:tyText}}</p>'
+               '<p style="margin-top:28px"><a href="{{ROOT}}" class="btn btn-primary">{{t:tyHome}}</a></p>'
+               '</div></section>')
+    doc = render(lang, "order-confirmed", title="Order confirmed | KARSUKI", desc="Thank you for your order.",
+                 keywords="KARSUKI", ogtype="website", ogimage=OG_DEFAULT, ogalt="KARSUKI",
+                 jsonld="", content=content)
+    head = '  <meta name="robots" content="noindex" />\n'
+    if lang == "en":
+        head += ('  <script>try{var l=localStorage.getItem("karsuki_lang");'
+                 'if(l&&l!=="en"&&%s.indexOf(l)>=0)location.replace("/"+l+"/order-confirmed/"+location.search);}catch(e){}</script>\n'
+                 % json.dumps(LANGS))
+    return doc.replace("</head>", head + "</head>", 1)
+
+def build_legal(lang, slug):
+    title, fn = LP.PAGES[slug]
+    doc = render(lang, slug, title="%s | KARSUKI" % title, desc="%s of KARSUKI." % title,
+                 keywords="KARSUKI", ogtype="website", ogimage=OG_DEFAULT, ogalt="KARSUKI",
+                 jsonld="", content=fn())
+    if lang != "en":
+        doc = doc.replace('<link rel="canonical" href="%s" />' % canon(lang, slug),
+                          '<link rel="canonical" href="%s" />' % canon("en", slug), 1)
+    return doc
+
+def build_worker():
+    prods = {}
+    for kid in PRODUCT_ORDER:
+        k = KITS[kid]
+        opts = {}
+        for key, price, labels in OI.OPTIONS[kid]:
+            nm = k["title"] if len(OI.OPTIONS[kid]) == 1 else "%s — %s" % (k["title"], labels.get("en"))
+            opts[key] = {"name": nm, "price": price, "kg": OI.WEIGHTS["%s:%s" % (kid, key)]}
+        prods[kid] = {"image": DOMAIN + "/KARSUKI/" + k["card"], "options": opts,
+                      "pages": {L: page_url(L, k["slug"]) for L in LANGS}}
+    data = {"site": DOMAIN, "origins": [DOMAIN, DOMAIN.replace("://www.", "://")], "langs": LANGS,
+            "products": prods, "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
+            "lead": {L: t(L, "leadTime") for L in LANGS},
+            "shipName": {L: t(L, "sumShipping") for L in LANGS},
+            "thanks": {L: page_url(L, "order-confirmed") for L in LANGS},
+            "termsText": "By paying you accept the KARSUKI Terms of Sale and Returns policy: www.karsuki.com/terms/ and www.karsuki.com/returns/"}
+    tpl = open(os.path.join(HERE, "worker_template.js"), encoding="utf-8").read()
+    os.makedirs(os.path.join(OUT, "worker"), exist_ok=True)
+    with open(os.path.join(OUT, "worker", "karsuki-checkout-worker.js"), "w", encoding="utf-8") as f:
+        f.write(tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, indent=1)))
+
 # ---- PRODUCT ----
 def build_product(lang, kid):
     k = KITS[kid]
@@ -657,8 +777,7 @@ def build_product(lang, kid):
       '<div class="pp-specs-wrap reveal"><p class="eyebrow" style="margin-bottom:6px"><span class="tick"></span><span>{{t:specification}}</span></p>'
       '<ul class="pp-specs">%s</ul></div>'
       '[[BUYBOX]]'
-      '<div class="pp-actions reveal"><a href="#order" class="btn btn-primary magnetic">{{t:orderNow}}</a>'
-      '<a href="{{ROOT}}contact/" class="btn btn-ghost">{{t:enquireKit}}</a></div>'
+      '[[ACTIONS]]'
       '</div>'
       '<div class="pp-media reveal">%s</div>'
       '</div></div></section>'
@@ -668,8 +787,11 @@ def build_product(lang, kid):
       % (esc(eyebrow), esc(k["title"]), esc(PRICES[kid]), esc(PRICES_NEW[kid]), SALE_TAG, desc_html, specs_html, gallery, related))
     content = content.replace('[[BUYBOX]]', buybox)
     content = content.replace('[[TRANSFER]]', transfer_price_html(kid))
+    content = content.replace('[[ACTIONS]]', product_actions(lang, kid))
     _i = content.index('</section>') + len('</section>')
     content = content[:_i] + order_section(lang, kid) + content[_i:]
+    if pay_live():
+        content += buy_dialog(lang, kid)
 
     # SEO
     seo_title = "%s — Steel Panels for %s | KARSUKI" % (k["title"], k["platform"])
@@ -802,6 +924,9 @@ def main():
         write_page(L, "about", build_about(L)); count += 1
         write_page(L, "contact", build_contact(L)); count += 1
         write_page(L, "wrc-dashboard-panel", build_soon(L)); count += 1
+        write_page(L, "order-confirmed", build_thanks(L)); count += 1
+        for _s in ("terms", "returns", "privacy"):
+            write_page(L, _s, build_legal(L, _s)); count += 1
         for kid in PRODUCT_ORDER:
             write_page(L, KITS[kid]["slug"], build_product(L, kid)); count += 1
     build_sitemap()

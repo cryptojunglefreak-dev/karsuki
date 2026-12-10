@@ -221,3 +221,39 @@ a.product-card { text-decoration: none; color: inherit; display: block; }
 .legal-updated { color: #8a8d94; font-size: .85rem; }
 .legal-box { border: 1px solid rgba(255,255,255,.15); padding: 16px 20px; }
 .ty-check { width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(46,160,67,.15); color: #6fdc85; }
+
+/* ---- Dec 2026: no promo bar, nicer prices, card Buy now, news strip ---- */
+:root { --promo-h: 0px; }
+@media (max-width: 560px) { :root { --promo-h: 0px; } }
+.card-foot { flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.card-foot .card-price { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 500; letter-spacing: .02em; display: inline-flex; align-items: baseline; gap: 8px; }
+.card-foot .card-price .po { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 400; font-size: .9rem; margin-right: 0; opacity: .8; }
+.card-foot .card-price .pn { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 600; font-size: 1.45rem; letter-spacing: .03em; }
+.card-buy { font-family: "Oswald", var(--font-head, sans-serif); font-size: .78rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--red, #d30000); padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: background .2s, transform .2s; white-space: nowrap; }
+.card-buy:hover, .card-buy:focus { background: #a80000; transform: translateY(-1px); outline: none; }
+.product-page .pp-price { gap: 10px 16px; }
+.product-page .pp-price .pl { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 400; letter-spacing: .18em; }
+.product-page .pp-price .po { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 400; font-size: 1.25rem; opacity: .8; }
+.product-page .pp-price .pv { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 600; letter-spacing: .02em; font-size: clamp(2rem, 4.2vw, 2.8rem); line-height: 1; }
+.product-page .pp-price .ptag { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 500; font-size: .72rem; letter-spacing: .14em; }
+.product-page .pp-transfer .ptr-v { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 500; font-size: 1.15rem; letter-spacing: .02em; }
+.buy-sum dd { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 500; letter-spacing: .02em; }
+.buy-sum .tot dd { font-size: 1.5rem; font-weight: 600; }
+.news-strip { padding: clamp(28px, 4vw, 48px) 0; }
+.news-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.news-card { position: relative; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(160deg, #141416, #0c0c0d); padding: clamp(22px, 3vw, 32px); }
+.news-card h3 { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; font-size: clamp(1.2rem, 2.2vw, 1.55rem); margin: 12px 0 8px; color: #fff; }
+.news-card p { color: #bfc2c8; margin: 0; line-height: 1.6; }
+.news-badge { display: inline-block; font-family: "Oswald", var(--font-head, sans-serif); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: #fff; background: var(--red, #d30000); padding: 4px 10px; border-radius: 999px; }
+.news-badge.soon { background: transparent; border: 1px solid rgba(255,255,255,.35); }
+.news-card .pay-badges { margin-top: 16px; }
+.news-loader { display: block; margin-top: 18px; }
+.news-loader .soon-loader-track { width: 220px; max-width: 100%; }
+@media (max-width: 760px) { .news-grid { grid-template-columns: 1fr; } }
+
+/* multi-row card prices (e.g. 22B bumpers: Front / Rear) */
+.card-foot .card-price.card-price-rows { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.card-price-rows .cpr { display: inline-flex; align-items: baseline; gap: 8px; }
+.card-price-rows .cpl { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 400; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #cfd2d8; min-width: 46px; }
+.card-price-rows .po { font-size: .82rem; }
+.card-price-rows .pn { font-size: 1.25rem; }

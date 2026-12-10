@@ -3,6 +3,18 @@
    No server: every product x shipping-zone has its own fixed-price Stripe link, and each
    link only accepts delivery addresses in its own zone, so prices cannot be tampered with. */
 (function () {
+  // "Buy now" on product cards (cards are links): go to the product page and open checkout
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-buy-href]");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    window.location.href = b.getAttribute("data-buy-href");
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    var b = e.target.closest && e.target.closest("[data-buy-href]");
+    if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); window.location.href = b.getAttribute("data-buy-href"); }
+  });
+
   var C = window.KARSUKI_PAY;
   var dlg = document.getElementById("buy-dialog");
   if (!C || !C.links || !dlg) return;
@@ -66,6 +78,13 @@
     b.addEventListener("click", function () { dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
   });
   dlg.addEventListener("click", function (e) { if (e.target === dlg && dlg.close) dlg.close(); });
+
+  if (window.location.hash === "#buy") {
+    setTimeout(function () {
+      var btn = document.querySelector("[data-buy-open]");
+      if (btn) btn.click();
+    }, 300);
+  }
 
   f.addEventListener("submit", function (e) {
     e.preventDefault();

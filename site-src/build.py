@@ -170,7 +170,7 @@ PRICES_NEW = {
     "wing":    "€1,445",
     "fullset": "€9,775",
 }
-SALE_TAG = "Black Friday &#8722;15&#37;"
+SALE_TAG = "New Year &#8722;15&#37;"
 
 # =======================================================================
 # SHOP — Shopify Buy Button (Add to cart + cart on karsuki.com)
@@ -342,6 +342,20 @@ def breadcrumb_ld(lang, trail):
 # =======================================================================
 # CONTENT BUILDERS
 # =======================================================================
+# per-row prices for multi-variant products on cards: (label, old, new)
+CARD_PRICE_ROWS = {
+    "bumpers": [("Front", "€1,000", "€850"), ("Rear", "€900", "€765")],
+}
+
+def card_price_html(kid):
+    rows = CARD_PRICE_ROWS.get(kid)
+    if not rows:
+        return ('<span class="card-price"><span class="po">%s</span> <span class="pn">%s</span></span>'
+                % (esc(PRICES[kid]), esc(PRICES_NEW[kid])))
+    return ('<span class="card-price card-price-rows">' + "".join(
+        '<span class="cpr"><span class="cpl">%s</span><span class="po">%s</span><span class="pn">%s</span></span>'
+        % (esc(l), esc(o), esc(n)) for l, o, n in rows) + '</span>')
+
 def product_card(kid, lang):
     k = KITS[kid]
     n = len(k["images"])
@@ -352,13 +366,15 @@ def product_card(kid, lang):
       '<span class="card-badge">{{t:galleryWord}} · %d %s</span></div>'
       '<div class="card-body"><span class="card-index">%02d</span><h3>%s</h3>'
       '<p>{{t:%s}}</p>'
-      '<span class="card-tag">Black Friday &#8722;15&#37;</span>'
-      '<div class="card-foot"><span class="card-price"><span class="po">%s</span> <span class="pn">%s</span></span>'
+      '<span class="card-tag">[[SALETAG]]</span>'
+      '<div class="card-foot">[[CARDPRICE]]'
+      '[[CARDBUY]]'
       '<span class="card-cta">{{t:viewProduct}} <span aria-hidden="true">&rarr;</span></span></div>'
       '</div></a>'
       % (k["slug"], esc(k["title"]), k["card"],
          esc(k["title"]), n, word, k["order"], esc(k["title"]), k["blurb"],
-         esc(PRICES[kid]), esc(PRICES_NEW[kid])))
+         )).replace('[[SALETAG]]', SALE_TAG).replace('[[CARDPRICE]]', card_price_html(kid)).replace('[[CARDBUY]]',
+        ('<span class="card-buy" role="link" tabindex="0" data-buy-href="{{ROOT}}%s/#buy">{{t:buyNow}}</span>' % k["slug"]) if pay_live() else '')
 
 def soon_card(lang):
     return (
@@ -474,6 +490,15 @@ def products_grid(lang):
     return '<div class="card-grid">' + cards + '</div>'
 
 # ---- HOME ----
+def news_strip():
+    return ('<section class="news-strip"><div class="container news-grid">'
+      '<div class="news-card reveal"><span class="news-badge">{{t:newBadge}}</span>'
+      '<h3>{{t:payNewTitle}}</h3><p>{{t:payNewText}}</p>' + PAY_BADGES + '</div>'
+      '<div class="news-card reveal is-soon"><span class="news-badge soon">{{t:soonBadge}}</span>'
+      '<h3>{{t:shopTitle}}</h3><p>{{t:shopText}}</p>'
+      '<span class="news-loader" aria-hidden="true"><span class="soon-loader-track"><span class="soon-loader-fill"></span></span></span></div>'
+      '</div></section>')
+
 def build_home(lang):
     hero = '''
     <section class="hero" id="hero">
@@ -512,14 +537,14 @@ def build_home(lang):
         <p class="eyebrow reveal"><span class="tick"></span><span>{{t:whyEyebrow}}</span></p>
         <h2 class="section-title reveal">{{t:whyTitle}}</h2>
       </div>''' + why_grid() + '</div></section>'
-    bf = ('<section class="bf-banner" aria-label="Black Friday sale">'
+    bf = ('<section class="bf-banner" aria-label="New Year sale">'
           '<div class="container bf-inner">'
           '<span class="bf-kicker">Limited time offer</span>'
-          '<h2 class="bf-title">Black Friday <span class="pct">Sale</span></h2>'
+          '<h2 class="bf-title">New Year <span class="pct">Sale</span></h2>'
           '<p class="bf-sub"><span class="bf-off">&#8722;15%</span> off every steel body kit</p>'
           '<a href="{{ROOT}}products/" class="btn btn-primary btn-lg magnetic">Shop the sale</a>'
           '</div></section>')
-    content = hero + bf + about_section() + products + why + gallery_section() + contact_section(True)
+    content = hero + bf + news_strip() + about_section() + products + why + gallery_section() + contact_section(True)
 
     ld = [
         {"@context":"https://schema.org","@type":"Organization","name":"KARSUKI",

@@ -102,7 +102,7 @@ def privacy():
 </ul>
 
 <h2>Who receives the data</h2>
-<p>We use these service providers, each only for its task: Stripe (card and wallet payments; card details go directly to Stripe), PayPal (if you choose it), Cloudflare (calculating the checkout price), Web3Forms (delivering the order form to our email), Fakturownia (invoices), GitHub Pages (hosting this website), Google Fonts (loading the website fonts), and the carrier or freight forwarder that delivers your crate. Some providers process data outside the EEA (for example in the USA) under the EU&ndash;US Data Privacy Framework or standard contractual clauses.</p>
+<p>We use these service providers, each only for its task: Stripe (card and wallet payments; card details go directly to Stripe), PayPal (if you choose it), Cloudflare (calculating the checkout price), Web3Forms (delivering the order form to our email), our invoicing and accounting software and accountant, GitHub Pages (hosting this website), Google Fonts (loading the website fonts), and the carrier or freight forwarder that delivers your crate. Some providers process data outside the EEA (for example in the USA) under the EU&ndash;US Data Privacy Framework or standard contractual clauses.</p>
 
 <h2>How long we keep it</h2>
 <p>Order and invoice data: for 5 years from the end of the year in which the tax obligation arose, as required by Polish tax law. Enquiries that did not lead to an order: up to 3 years, then deleted.</p>

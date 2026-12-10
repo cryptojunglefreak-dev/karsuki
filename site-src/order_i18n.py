@@ -136,10 +136,10 @@ ZONES = {
   "OC":   ["AU","NZ"],
   "ROW":  ["IN","TR","ZA","BR","MX","CL"],
 }
-RATES = {   # EUR per tier (<=20, <=50, <=100, <=200 kg)
-  "PL": [40, 60, 100, 150],     "EU1": [90, 140, 230, 330],   "EU2": [130, 190, 300, 440],
-  "EUX": [180, 260, 420, 600],  "ASIA": [400, 650, 1000, 1450], "ME": [380, 600, 950, 1350],
-  "NA": [450, 750, 1100, 1600], "OC": [500, 800, 1250, 1800], "ROW": [550, 900, 1400, 2000],
+RATES = {   # EUR per tier (<=20, <=50, <=100, <=200 kg) - raised +25% on 10.12.2026
+  "PL": [50, 75, 125, 190],     "EU1": [115, 175, 290, 415],  "EU2": [165, 240, 375, 550],
+  "EUX": [225, 325, 525, 750],  "ASIA": [500, 815, 1250, 1815], "ME": [475, 750, 1190, 1690],
+  "NA": [565, 940, 1375, 2000], "OC": [625, 1000, 1565, 2250], "ROW": [690, 1125, 1750, 2500],
 }
 
 PAY_T = {
@@ -199,4 +199,16 @@ PAY_T = {
   "tyTitle":"주문해 주셔서 감사합니다","tyText":"결제가 확인되었습니다. 인보이스가 곧 이메일로 발송됩니다. 제작에는 1–4주가 소요되며, 발송 시 운송장 번호를 이메일로 보내드립니다.","tyHome":"KARSUKI로 돌아가기"},
 }
 for _l, _d in PAY_T.items():
+    T[_l].update(_d)
+
+
+NEWS_T = {
+"en": {"newBadge":"New","payNewTitle":"Pay online by card, Apple Pay & Google Pay","payNewText":"Secure Stripe checkout right from the product page. Prefer a bank transfer? You still save 3%.","soonBadge":"Coming soon","shopTitle":"KARSUKI gadget shop is loading","shopText":"Air fresheners, stickers, posters and apparel in our designs."},
+"ja": {"newBadge":"新着","payNewTitle":"カード・Apple Pay・Google Payでオンライン決済","payNewText":"製品ページから安全なStripe決済。銀行振込なら引き続き3%割引。","soonBadge":"近日公開","shopTitle":"KARSUKIグッズショップ準備中","shopText":"当社デザインのエアフレッシュナー、ステッカー、ポスター、アパレル。"},
+"zh": {"newBadge":"新功能","payNewTitle":"支持银行卡、Apple Pay 和 Google Pay 在线支付","payNewText":"在产品页面直接通过 Stripe 安全结账。选择银行转账仍可享受3%优惠。","soonBadge":"即将上线","shopTitle":"KARSUKI 周边商店即将开业","shopText":"采用我们设计的车用香氛、贴纸、海报和服饰。"},
+"vi": {"newBadge":"Mới","payNewTitle":"Thanh toán trực tuyến bằng thẻ, Apple Pay và Google Pay","payNewText":"Thanh toán an toàn qua Stripe ngay trên trang sản phẩm. Chuyển khoản vẫn được giảm 3%.","soonBadge":"Sắp ra mắt","shopTitle":"Cửa hàng phụ kiện KARSUKI đang chuẩn bị","shopText":"Sáp thơm ô tô, sticker, poster và quần áo với thiết kế của chúng tôi."},
+"th": {"newBadge":"ใหม่","payNewTitle":"ชำระเงินออนไลน์ด้วยบัตร, Apple Pay และ Google Pay","payNewText":"ชำระเงินอย่างปลอดภัยผ่าน Stripe ได้จากหน้าสินค้า โอนเงินผ่านธนาคารยังได้ส่วนลด 3%","soonBadge":"เร็ว ๆ นี้","shopTitle":"ร้านของที่ระลึก KARSUKI กำลังจะเปิด","shopText":"น้ำหอมติดรถ สติกเกอร์ โปสเตอร์ และเสื้อผ้าลายของเรา"},
+"ko": {"newBadge":"신규","payNewTitle":"카드, Apple Pay, Google Pay 온라인 결제","payNewText":"제품 페이지에서 바로 Stripe로 안전하게 결제하세요. 은행 송금 시 여전히 3% 할인.","soonBadge":"출시 예정","shopTitle":"KARSUKI 굿즈 숍 준비 중","shopText":"KARSUKI 디자인의 차량용 방향제, 스티커, 포스터, 의류."},
+}
+for _l, _d in NEWS_T.items():
     T[_l].update(_d)

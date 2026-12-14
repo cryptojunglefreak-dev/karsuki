@@ -54,7 +54,9 @@
     var price = parseInt(o.getAttribute("data-price"), 10);
     if (!zone) return { price: price };
     var t = tierOf(C.weights[key]);
-    return { price: price, zone: zone, ship: C.rates[zone][t], url: (C.links[key] || {})[zone] };
+    var ship = C.rates[zone][t];
+    if ((C.bulky || []).indexOf(key) >= 0) ship += Math.round(ship * (C.surcharge || 0) / 100 / 5) * 5;
+    return { price: price, zone: zone, ship: ship, key: key, url: C.worker ? C.worker : (C.links[key] || {})[zone] };
   }
   function refresh() {
     var q = current();
@@ -92,6 +94,13 @@
     if (!q.url) { refresh(); return; }
     try { localStorage.setItem("karsuki_lang", C.lang); } catch (err) {}
     pay.disabled = true;
-    window.location.href = q.url;
+    if (!C.worker) { window.location.href = q.url; return; }
+    // checkout through the KARSUKI Cloudflare Worker (prices + shipping recalculated there)
+    fetch(C.worker, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "checkout", lang: C.lang, country: selC.value,
+                             items: [{ key: C.kid + ":" + q.key, qty: 1 }] }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) { if (d && d.url) { window.location.href = d.url; return; } throw d || {}; })
+      .catch(function () { pay.disabled = false; msg.textContent = C.msgErr || "Error"; msg.className = "buy-msg err"; });
   });
 })();

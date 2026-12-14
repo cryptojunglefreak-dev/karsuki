@@ -1,5 +1,6 @@
 /* KARSUKI cart: items are kept in this browser (localStorage). Shipping = rate of the
-   delivery zone for the TOTAL weight of the cart (same tiers as the single "Buy now").
+   delivery zone for the TOTAL weight of the cart, + surcharge for bulky parts (same rule
+   as the single "Buy now" and the Cloudflare Worker).
    "Pay by card" sends only product keys, quantities and the country to the KARSUKI
    Cloudflare Worker, which recalculates everything with the real prices and returns a
    Stripe Checkout page. */
@@ -52,10 +53,15 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
   function totals() {
-    var sub = 0, kg = 0;
-    cart.forEach(function (x) { var d = C.items[x.k]; sub += d.p * x.q; kg += d.kg * x.q; });
-    var zone = zoneOf[selC.value], tier = tierOf(kg);
-    return { sub: sub, kg: kg, zone: zone, tier: tier, ship: zone && tier >= 0 ? C.rates[zone][tier] : null };
+    var sub = 0, kg = 0, bkg = 0, bulky = C.bulky || [];
+    cart.forEach(function (x) { var d = C.items[x.k]; sub += d.p * x.q; kg += d.kg * x.q; if (bulky.indexOf(x.k) >= 0) bkg += d.kg * x.q; });
+    var zone = zoneOf[selC.value], tier = tierOf(kg), ship = null;
+    if (zone && tier >= 0) {
+      ship = C.rates[zone][tier];
+      // bulky parts (bumpers, side skirts): + surcharge % of their own shipping, rounded to 5 EUR
+      if (bkg > 0) ship += Math.round(C.rates[zone][tierOf(bkg)] * (C.surcharge || 0) / 100 / 5) * 5;
+    }
+    return { sub: sub, kg: kg, zone: zone, tier: tier, ship: ship };
   }
 
   function render() {

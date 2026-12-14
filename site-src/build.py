@@ -737,6 +737,7 @@ def cart_items(lang):
 def cart_drawer(lang):
     cfg = {"lang": lang, "worker": CI.CART_WORKER_URL, "items": cart_items(lang),
            "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
+           "bulky": OI.BULKY, "surcharge": OI.SURCHARGE_PCT,
            "msg": {"err": t(lang, "cartErr"), "heavy": t(lang, "cartTooHeavy"), "choose": t(lang, "cartChoose"),
                    "remove": t(lang, "cartRemove"), "added": t(lang, "addedToCart")}}
     return (
@@ -762,8 +763,26 @@ def cart_drawer(lang):
       '</div></aside>'
       '<div class="cart-toast" data-cart-toast role="status" aria-live="polite"></div>'
       '<script>window.KARSUKI_CART = %s;</script>'
-      '<script src="/assets/cart.js?v=1" defer></script>'
+      '<script src="/assets/cart.js?v=2" defer></script>'
       % (page_url(lang, "terms"), page_url(lang, "returns"), json.dumps(cfg, ensure_ascii=False)))
+
+def tier_of(kg):
+    for i, lim in enumerate(OI.TIERS):
+        if kg <= lim:
+            return i
+    return -1
+
+def ship_cost(zone, lines):
+    """lines: [(item_key, qty)] -> EUR shipping or None (too heavy). Same rule in cart.js, pay.js, worker."""
+    total = sum(OI.WEIGHTS[k] * q for k, q in lines)
+    bulky = sum(OI.WEIGHTS[k] * q for k, q in lines if k in OI.BULKY)
+    t = tier_of(total)
+    if t < 0:
+        return None
+    s = OI.RATES[zone][t]
+    if bulky > 0:
+        s += int(OI.RATES[zone][tier_of(bulky)] * OI.SURCHARGE_PCT / 100.0 / 5 + 0.5) * 5
+    return s
 
 def build_cart_worker():
     prices = STRIPE.get("prices", {})
@@ -775,8 +794,12 @@ def build_cart_worker():
                 raise SystemExit("Missing Stripe price for " + ck)
             nm = KITS[kid]["title"] if len(OI.OPTIONS[kid]) == 1 else "%s — %s" % (KITS[kid]["title"], labels.get("en"))
             items[ck] = {"name": nm, "price": price, "kg": OI.WEIGHTS[ck], "stripePrice": prices[ck]}
+    shop = {"v": 1, "items": items, "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
+            "bulky": OI.BULKY, "surcharge": OI.SURCHARGE_PCT}
+    with open(os.path.join(OUT, "assets", "shop-data.json"), "w", encoding="utf-8") as f:
+        json.dump(shop, f, ensure_ascii=False, indent=1)
     data = {"site": DOMAIN, "origins": [DOMAIN, DOMAIN.replace("://www.", "://")], "langs": LANGS,
-            "items": items, "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
+            "dataUrl": DOMAIN + "/assets/shop-data.json",
             "lead": {L: t(L, "leadTime") for L in LANGS}, "shipName": "Crated freight from Poland",
             "thanks": {L: page_url(L, "order-confirmed") for L in LANGS},
             "home": {L: page_url(L, "") for L in LANGS},
@@ -800,7 +823,10 @@ def buy_dialog(lang, kid):
     keys = [o[0] for o in OI.OPTIONS[kid]]
     cfg = {"lang": lang, "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
            "weights": {key: OI.WEIGHTS["%s:%s" % (kid, key)] for key in keys},
-           "links": {key: {z: STRIPE["links"].get("%s:%s|%s" % (kid, key, z)) for z in OI.ZONES} for key in keys}}
+           "links": {key: {z: STRIPE["links"].get("%s:%s|%s" % (kid, key, z)) for z in OI.ZONES} for key in keys},
+           "kid": kid, "worker": CI.CART_WORKER_URL if cart_live() else "",
+           "bulky": [key for key in keys if "%s:%s" % (kid, key) in OI.BULKY], "surcharge": OI.SURCHARGE_PCT,
+           "msgErr": t(lang, "cartErr")}
     return (
       '<dialog id="buy-dialog" class="buy-dialog" aria-labelledby="buy-title">'
       '<form method="dialog" novalidate>'

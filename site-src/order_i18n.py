@@ -126,6 +126,11 @@ COMPANY = {
 WEIGHTS = {"wrc:kit": 75, "kit22b:kit": 70, "bumpers:front": 15, "bumpers:rear": 14,
            "bumpers:both": 29, "wing:wing": 12, "fullset:set": 130,
            "skirts:set": 30}
+# Large (bulky) parts: big crates even when light. Their shipping gets a surcharge:
+# +SURCHARGE_PCT % of what the bulky parts alone would cost to ship (rounded to 5 EUR).
+# One bumper / side skirts alone = regular rate +30 %. Other parts unchanged.
+BULKY = ["bumpers:front", "bumpers:rear", "bumpers:both", "skirts:set"]
+SURCHARGE_PCT = 30
 TIERS = [20, 50, 100, 200]          # upper limits in kg; heavier -> use the form
 ZONES = {
   "PL":   ["PL"],

@@ -257,3 +257,6 @@ a.product-card { text-decoration: none; color: inherit; display: block; }
 .card-price-rows .cpl { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 400; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #cfd2d8; min-width: 46px; }
 .card-price-rows .po { font-size: .82rem; }
 .card-price-rows .pn { font-size: 1.25rem; }
+
+/* regular (non-sale) price + "New" tag — 22B Side Skirts */
+.card-foot .card-price .pn.reg { color: #fff; }

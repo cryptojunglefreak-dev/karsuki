@@ -260,3 +260,54 @@ a.product-card { text-decoration: none; color: inherit; display: block; }
 
 /* regular (non-sale) price + "New" tag — 22B Side Skirts */
 .card-foot .card-price .pn.reg { color: #fff; }
+
+/* ===== Cart (koszyk) ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.cart-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-left: 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); color: #fff; cursor: pointer; transition: border-color .2s, background .2s; flex: 0 0 auto; }
+.cart-btn:hover { border-color: var(--red, #d30000); background: rgba(211,0,0,.12); }
+.cart-count { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--red, #d30000); color: #fff; font: 700 .68rem/19px "Inter", sans-serif; text-align: center; }
+.cart-count[hidden] { display: none; }
+.bag-ico { flex: 0 0 auto; }
+.btn .bag-ico { margin-right: 8px; vertical-align: -3px; }
+html.cart-lock, html.cart-lock body { overflow: hidden; }
+.cart-ov { position: fixed; inset: 0; z-index: 990; background: rgba(0,0,0,.6); backdrop-filter: blur(3px); opacity: 0; transition: opacity .25s; }
+.cart-ov.open { opacity: 1; }
+.cart-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000; width: min(440px, 100vw); display: flex; flex-direction: column; background: #0f0f10; color: #fff; border-left: 1px solid rgba(255,255,255,.12); transform: translateX(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1); box-shadow: -20px 0 60px rgba(0,0,0,.5); }
+.cart-drawer.open { transform: none; }
+.cart-head { position: relative; display: flex; align-items: center; padding: 22px 24px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.cart-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: "Oswald", var(--font-head, sans-serif); font-weight: 600; font-size: 1.35rem; letter-spacing: .04em; text-transform: uppercase; }
+.cart-head .buy-x { top: 14px; right: 16px; }
+.cart-body { flex: 1 1 auto; overflow-y: auto; padding: 8px 24px; }
+.cart-list { list-style: none; margin: 0; padding: 0; }
+.cart-item { display: grid; grid-template-columns: 76px 1fr auto; gap: 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.ci-img { display: block; width: 76px; aspect-ratio: 16/11; border-radius: 8px; overflow: hidden; background: #fff; }
+.ci-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ci-name { display: block; color: #fff; font-weight: 600; font-size: .92rem; line-height: 1.3; text-decoration: none; }
+.ci-name:hover { color: var(--red, #d30000); }
+.ci-price { display: block; margin-top: 3px; color: #9aa0a8; font-size: .8rem; }
+.ci-qty { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.ci-q { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.ci-q:hover { border-color: var(--red, #d30000); }
+.ci-v { min-width: 22px; text-align: center; font-weight: 700; }
+.ci-rm { margin-left: 8px; border: 0; background: none; color: #8b9098; font-size: .74rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.ci-rm:hover { color: #fff; }
+.ci-line { font-family: "Oswald", var(--font-head, sans-serif); font-weight: 600; font-size: 1.05rem; white-space: nowrap; }
+.cart-empty { padding: 40px 0; text-align: center; color: #9aa0a8; }
+.cart-empty[hidden], .cart-foot[hidden] { display: none; }
+.cart-foot { flex: 0 0 auto; padding: 16px 24px 22px; border-top: 1px solid rgba(255,255,255,.1); background: #0b0b0c; max-height: 62vh; overflow-y: auto; }
+.cart-foot .of-f { display: block; }
+.cart-foot .of-f > span { display: block; margin-bottom: 6px; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #9aa0a8; }
+.cart-foot select { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: #151517; color: #fff; font: inherit; }
+.cart-foot .buy-sum { margin: 14px 0 8px; }
+.cart-note { margin: 6px 0; font-size: .76rem; color: #8b9098; line-height: 1.45; }
+.cart-foot .buy-pay { width: 100%; justify-content: center; margin-top: 6px; }
+.cart-foot .buy-note a { color: #cfd2d8; }
+.buy-msg.err { color: #ff6b6b; }
+.buy-pay.loading { opacity: .6; cursor: progress; }
+.cart-toast { position: fixed; left: 50%; bottom: 24px; z-index: 1100; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; padding: 12px 20px; border-radius: 999px; background: #fff; color: #0b0b0c; font-weight: 700; font-size: .85rem; box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: opacity .25s, transform .25s; }
+.cart-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.pp-cart { flex-wrap: wrap; align-items: center; }
+.cart-opt select { padding: 13px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: #151517; color: #fff; font: inherit; font-size: .85rem; max-width: 100%; }
+.pp-cart.pulse { animation: cartPulse 1.2s ease 2; border-radius: 14px; }
+@keyframes cartPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(211,0,0,0); } 50% { box-shadow: 0 0 0 6px rgba(211,0,0,.35); } }
+@media (max-width: 880px) { .cart-btn { order: 2; margin-left: auto; margin-right: 8px; } .cart-btn + .lang-switch { margin-left: 0; } }

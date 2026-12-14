@@ -238,6 +238,9 @@ def offers_ld(kid, url):
 import kit_i18n_data as _kd
 KITS_I18N = _kd.DATA
 import skirts_i18n as _sk
+import cart_i18n as CI
+for _l, _d in CI.T.items():
+    T.setdefault(_l, {}).update(_d)
 for _l, _d in _sk.KIT.items():
     KITS_I18N.setdefault(_l, {})["skirts"] = _d
 for _l, _d in _sk.T.items():
@@ -335,6 +338,8 @@ def render(lang, slug, *, title, desc, keywords, ogtype, ogimage, ogalt, jsonld,
         "{{LANGSWITCH}}": lang_switch(lang, slug),
         "{{SHOPCFG}}": shop_cfg(lang),
         "{{LEGAL}}": legal_footer(lang),
+        "{{CARTBTN}}": cart_button() if cart_live() else "",
+        "{{CART}}": cart_drawer(lang) if cart_live() else "",
     }
     for k, v in repl.items():
         doc = doc.replace(k, v)
@@ -396,8 +401,19 @@ def product_card(kid, lang):
       '</div></a>'
       % (k["slug"], esc(k["title"]), k["card"],
          esc(k["title"]), n, word, k["order"], esc(k["title"]), k["blurb"],
-         )).replace('[[SALETAG]]', ('<span class="card-tag">%s</span>' % SALE_TAG) if kid in SALE_KIDS else '<span class="card-tag is-new">{{t:newTag}}</span>').replace('[[CARDPRICE]]', card_price_html(kid)).replace('[[CARDBUY]]',
-        ('<span class="card-buy" role="link" tabindex="0" data-buy-href="{{ROOT}}%s/#buy">{{t:buyNow}}</span>' % k["slug"]) if pay_live() else '')
+         )).replace('[[SALETAG]]', ('<span class="card-tag">%s</span>' % SALE_TAG) if kid in SALE_KIDS else '<span class="card-tag is-new">{{t:newTag}}</span>').replace('[[CARDPRICE]]', card_price_html(kid)).replace('[[CARDBUY]]', card_buy_html(kid))
+
+def card_buy_html(kid):
+    k = KITS[kid]
+    if cart_live():
+        opts = OI.OPTIONS[kid]
+        if len(opts) == 1:
+            return ('<span class="card-buy" role="button" tabindex="0" data-cart-key="%s:%s">{{t:addToCart}}</span>'
+                    % (kid, opts[0][0]))
+        return ('<span class="card-buy" role="link" tabindex="0" data-buy-href="{{ROOT}}%s/#add">{{t:addToCart}}</span>' % k["slug"])
+    if pay_live():
+        return '<span class="card-buy" role="link" tabindex="0" data-buy-href="{{ROOT}}%s/#buy">{{t:buyNow}}</span>' % k["slug"]
+    return ''
 
 def soon_card(lang):
     return (
@@ -677,11 +693,98 @@ PAY_BADGES = ('<div class="pay-badges" aria-label="Payment methods">'
   '<span class="pb-secure"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{t:securePay}}</span></div>')
 
 def product_actions(lang, kid):
+    if cart_live():
+        opts = OI.OPTIONS[kid]
+        k = KITS[kid]
+        if len(opts) == 1:
+            sel = ''
+            add = '<button type="button" class="btn btn-primary magnetic" data-cart-add data-cart-key="%s:%s">%s{{t:addToCart}}</button>' % (kid, opts[0][0], BAG_SVG)
+        else:
+            sel = ('<label class="cart-opt"><span class="sr-only">{{t:fVariant}}</span><select data-cart-opt>%s</select></label>'
+                   % "".join('<option value="%s:%s">%s — %s</option>' % (kid, key, esc(labels.get(lang) or labels.get("en") or k["title"]), eur(price))
+                             for key, price, labels in opts))
+            add = '<button type="button" class="btn btn-primary magnetic" data-cart-add>%s{{t:addToCart}}</button>' % BAG_SVG
+        return ('<div class="pp-actions pp-cart reveal" id="add" data-cart-wrap>' + sel + add +
+                '<button type="button" class="btn btn-ghost" data-buy-open>{{t:buyNow}}</button>'
+                '<a href="#order" class="btn btn-ghost">{{t:payTransferBtn}}</a></div>' + PAY_BADGES)
     if pay_live():
         return ('<div class="pp-actions reveal"><button type="button" class="btn btn-primary magnetic" data-buy-open>{{t:buyNow}}</button>'
                 '<a href="#order" class="btn btn-ghost">{{t:payTransferBtn}}</a></div>' + PAY_BADGES)
     return ('<div class="pp-actions reveal"><a href="#order" class="btn btn-primary magnetic">{{t:orderNow}}</a>'
             '<a href="{{ROOT}}contact/" class="btn btn-ghost">{{t:enquireKit}}</a></div>')
+
+BAG_SVG = ('<svg class="bag-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+           '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>')
+
+def cart_live():
+    return bool(CI.CART_WORKER_URL) and pay_live()
+
+def cart_button():
+    return ('<button type="button" class="cart-btn" data-cart-open aria-label="{{t:cartTitle}}">' + BAG_SVG +
+            '<span class="cart-count" data-cart-count hidden>0</span></button>')
+
+def cart_items(lang):
+    items = {}
+    for kid in PRODUCT_ORDER:
+        k = KITS[kid]
+        opts = OI.OPTIONS[kid]
+        for key, price, labels in opts:
+            nm = k["title"] if len(opts) == 1 else "%s — %s" % (k["title"], labels.get(lang) or labels.get("en"))
+            items["%s:%s" % (kid, key)] = {"n": nm, "p": price, "kg": OI.WEIGHTS["%s:%s" % (kid, key)],
+                                           "img": "/KARSUKI/" + k["card"], "url": page_url(lang, k["slug"])}
+    return items
+
+def cart_drawer(lang):
+    cfg = {"lang": lang, "worker": CI.CART_WORKER_URL, "items": cart_items(lang),
+           "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
+           "msg": {"err": t(lang, "cartErr"), "heavy": t(lang, "cartTooHeavy"), "choose": t(lang, "cartChoose"),
+                   "remove": t(lang, "cartRemove"), "added": t(lang, "addedToCart")}}
+    return (
+      '<div class="cart-ov" data-cart-ov hidden></div>'
+      '<aside class="cart-drawer" id="cart" aria-hidden="true" aria-labelledby="cart-title" role="dialog">'
+      '<div class="cart-head"><h2 id="cart-title">' + BAG_SVG + '{{t:cartTitle}}</h2>'
+      '<button type="button" class="buy-x" data-cart-close aria-label="{{t:close}}">&times;</button></div>'
+      '<div class="cart-body"><ul class="cart-list" data-cart-list></ul>'
+      '<div class="cart-empty" data-cart-empty><p>{{t:cartEmpty}}</p>'
+      '<a class="btn btn-ghost btn-sm" href="{{ROOT}}products/">{{t:cartContinue}}</a></div></div>'
+      '<div class="cart-foot" data-cart-foot>'
+      '<label class="of-f"><span>{{t:fCountryShip}}</span><select data-cart-country><option value="">{{t:selectCountry}}</option></select></label>'
+      '<dl class="buy-sum"><div><dt>{{t:sumProducts}}</dt><dd data-cart-sum="products">—</dd></div>'
+      '<div><dt>{{t:sumShipping}}</dt><dd data-cart-sum="shipping">—</dd></div>'
+      '<div class="tot"><dt>{{t:sumTotal}}</dt><dd data-cart-sum="total">—</dd></div></dl>'
+      '<p class="cart-note">{{t:cartShipNote}} {{t:leadTime}}</p>'
+      '<p class="buy-msg" data-cart-msg role="status" aria-live="polite"></p>'
+      '<button type="button" class="btn btn-primary buy-pay" data-cart-pay disabled>'
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> {{t:cartPay}}</button>'
+      + PAY_BADGES +
+      '<p class="buy-note">{{t:redirectNote}} <a href="%s">{{t:terms}}</a> · <a href="%s">{{t:returns}}</a></p>'
+      '<p class="buy-note"><a href="{{ROOT}}contact/">{{t:cartTransfer}}</a></p>'
+      '</div></aside>'
+      '<div class="cart-toast" data-cart-toast role="status" aria-live="polite"></div>'
+      '<script>window.KARSUKI_CART = %s;</script>'
+      '<script src="/assets/cart.js?v=1" defer></script>'
+      % (page_url(lang, "terms"), page_url(lang, "returns"), json.dumps(cfg, ensure_ascii=False)))
+
+def build_cart_worker():
+    prices = STRIPE.get("prices", {})
+    items = {}
+    for kid in PRODUCT_ORDER:
+        for key, price, labels in OI.OPTIONS[kid]:
+            ck = "%s:%s" % (kid, key)
+            if ck not in prices:
+                raise SystemExit("Missing Stripe price for " + ck)
+            nm = KITS[kid]["title"] if len(OI.OPTIONS[kid]) == 1 else "%s — %s" % (KITS[kid]["title"], labels.get("en"))
+            items[ck] = {"name": nm, "price": price, "kg": OI.WEIGHTS[ck], "stripePrice": prices[ck]}
+    data = {"site": DOMAIN, "origins": [DOMAIN, DOMAIN.replace("://www.", "://")], "langs": LANGS,
+            "items": items, "zones": OI.ZONES, "rates": OI.RATES, "tiers": OI.TIERS,
+            "lead": {L: t(L, "leadTime") for L in LANGS}, "shipName": "Crated freight from Poland",
+            "thanks": {L: page_url(L, "order-confirmed") for L in LANGS},
+            "home": {L: page_url(L, "") for L in LANGS},
+            "termsText": "By paying you accept the KARSUKI Terms of Sale and Returns policy: www.karsuki.com/terms/ and www.karsuki.com/returns/"}
+    tpl = open(os.path.join(HERE, "cart_worker_template.js"), encoding="utf-8").read()
+    out = os.path.join(HERE, "..", "KARSUKI-cart-worker.js")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, indent=1)))
 
 def all_countries():
     out = []
@@ -995,6 +1098,7 @@ def main():
             write_page(L, KITS[kid]["slug"], build_product(L, kid)); count += 1
     build_sitemap()
     build_robots()
+    build_cart_worker()
     print("Built %d pages across %d languages." % (count, len(LANGS)))
     print("Sitemap + robots.txt written.")
 

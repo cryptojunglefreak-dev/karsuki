@@ -157,11 +157,11 @@ KITS["skirts"] = {
   "platform":"Subaru Impreza 22B","blurb":"prodSkirtDesc",
   "eyebrow":"Side Skirts · 22B","title":"22B Side Skirts","tag":"22B SIDE SKIRTS / サイドスカート",
   "desc":[
-    "The only steel side skirts for the Subaru Impreza 22B in the world. We reproduced them 1:1 from the original part: every line, step and notch follows the factory skirt, so they fit exactly where the originals sit.",
-    "Steel gives them a rigidity and durability the factory parts never had. They hold their shape, shrug off stone chips and knocks, and will not crack or warp with age.",
-    "Built to the highest standard and hand-finished with the same care that goes into our pressed steel body panels. Every set is checked before it leaves the workshop.",
-    "The set includes the left and right skirt, both end caps and a complete kit of clips and mounting brackets for the original mounting points. As with any body part, test-fit before final paint."],
-  "specs":[["Material","Steel"],["Fit","1:1 to the original"],["In the set","Left + right, end caps"],["Mounting","Full clip & bracket kit"]],
+    "Side skirts for the Subaru Impreza 22B, reproduced 1:1 from the original part: every line, step and notch follows the factory skirt, so they fit exactly where the originals sit.",
+    "They are moulded from FRP (Fibreglass Reinforced Plastic) with extra carbon-fibre reinforcement in the areas that take the most stress. The result is a stiff, durable skirt that holds its shape while staying light.",
+    "Built to the highest standard and hand-finished with the same attention to detail as every KARSUKI part. Each set is checked before it leaves the workshop.",
+    "The set includes the left and right skirt, both end caps and a complete kit of clips and mounting brackets for the original mounting points. Like all hand-finished composite parts, they need a standard test-fit and surface preparation before paint."],
+  "specs":[["Material","FRP + carbon fibre"],["Fit","1:1 to the original"],["In the set","Left + right, end caps"],["Mounting","Full clip & bracket kit"]],
   "images":["skirts1.jpg","skirts2.jpg","skirts3.jpg","skirts4.jpg"]}
 PRODUCT_ORDER = ["wrc","kit22b","bumpers","wing","fullset","skirts"]
 # products shown with the New Year promo (old price struck through); others show a "New" tag
@@ -849,21 +849,22 @@ def build_product(lang, kid):
         content += buy_dialog(lang, kid)
 
     # SEO
-    seo_title = "%s — Steel Panels for %s | KARSUKI" % (k["title"], k["platform"])
+    composite = kid in ("bumpers", "wing", "skirts")
+    seo_title = "%s — %s for %s | KARSUKI" % (k["title"], "FRP Carbon Parts" if composite else "Steel Panels", k["platform"])
     seo_desc = t(lang, k["blurb"])
     ogimg = DOMAIN + hero_local
 
     ld = [
         {"@context":"https://schema.org","@type":"Product","name":k["title"],
          "image":[ogimg],"description":seo_desc,"brand":{"@type":"Brand","name":"Zeton Garage"},
-         "category":"Automotive body panels","material":"Steel",
+         "category":"Automotive body panels","material":"FRP composite with carbon fibre" if composite else "Steel",
          "url":canon(lang,slug),
          "offers":offers_ld(kid, canon(lang,slug))},
         breadcrumb_ld(lang, trail),
     ]
     jsonld = "\n".join(jsonld_script(o) for o in ld)
     return render(lang, slug, title=seo_title, desc=seo_desc,
-        keywords="%s, %s, Subaru, steel body panels, Zeton Garage, KARSUKI" % (k["title"], k["platform"]),
+        keywords="%s, %s, Subaru, %s, Zeton Garage, KARSUKI" % (k["title"], k["platform"], "FRP carbon body parts" if composite else "steel body panels"),
         ogtype="product", ogimage=ogimg, ogalt=k["title"], jsonld=jsonld, content=content)
 
 # ---- PRODUCTS HUB ----

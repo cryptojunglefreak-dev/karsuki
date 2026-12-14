@@ -16,13 +16,13 @@ LEAD = ("<p><strong>Made to order.</strong> Lead time 1&ndash;4 weeks, then crat
 # variants: (option value, price EUR, compare-at EUR, packed weight grams, SKU)
 # weights are packed-crate estimates; correct them in Shopify after the first real shipment
 VARIANTS = {
-    "wrc":     [("Complete kit", 8415, 9900, 75000, "KS-WRC-KIT")],
-    "kit22b":  [("Complete kit", 7565, 8900, 70000, "KS-22B-KIT")],
-    "bumpers": [("Front bumper", 850, 1000, 15000, "KS-22B-BMP-F"),
-                ("Rear bumper", 765, 900, 14000, "KS-22B-BMP-R"),
-                ("Front + Rear", 1615, 1900, 29000, "KS-22B-BMP-FR")],
-    "wing":    [("Rear wing", 1445, 1700, 12000, "KS-22B-WING")],
-    "fullset": [("Complete set", 9775, 11500, 130000, "KS-22B-FULL")],
+    "wrc":     [("Complete kit", 8910, 9900, 75000, "KS-WRC-KIT")],
+    "kit22b":  [("Complete kit", 8010, 8900, 70000, "KS-22B-KIT")],
+    "bumpers": [("Front bumper", 900, 1000, 15000, "KS-22B-BMP-F"),
+                ("Rear bumper", 810, 900, 14000, "KS-22B-BMP-R"),
+                ("Front + Rear", 1710, 1900, 29000, "KS-22B-BMP-FR")],
+    "wing":    [("Rear wing", 1530, 1700, 12000, "KS-22B-WING")],
+    "fullset": [("Complete set", 10350, 11500, 130000, "KS-22B-FULL")],
 }
 OPTION_NAME = {"bumpers": "Bumper"}
 

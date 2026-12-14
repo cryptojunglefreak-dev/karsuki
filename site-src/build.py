@@ -162,15 +162,15 @@ PRICES = {
     "wing":    "€1,700",
     "fullset": "€11,500",
 }
-# Black Friday -15% sale display prices (old price shown struck-through)
+# New Year -10% sale display prices (old price shown struck-through)
 PRICES_NEW = {
-    "wrc":     "€8,415",
-    "kit22b":  "€7,565",
-    "bumpers": "Front €850 · Rear €765",
-    "wing":    "€1,445",
-    "fullset": "€9,775",
+    "wrc":     "€8,910",
+    "kit22b":  "€8,010",
+    "bumpers": "Front €900 · Rear €810",
+    "wing":    "€1,530",
+    "fullset": "€10,350",
 }
-SALE_TAG = "New Year &#8722;15&#37;"
+SALE_TAG = "New Year &#8722;10&#37;"
 
 # =======================================================================
 # SHOP — Shopify Buy Button (Add to cart + cart on karsuki.com)
@@ -202,11 +202,11 @@ def shop_cfg(lang):
 # Numeric price data for JSON-LD offers (currency EUR) — discounted sale price.
 CURRENCY = "EUR"
 PRICE_DATA = {
-    "wrc":     {"price": "8415"},
-    "kit22b":  {"price": "7565"},
-    "bumpers": {"low": "765", "high": "850"},
-    "wing":    {"price": "1445"},
-    "fullset": {"price": "9775"},
+    "wrc":     {"price": "8910"},
+    "kit22b":  {"price": "8010"},
+    "bumpers": {"low": "810", "high": "900"},
+    "wing":    {"price": "1530"},
+    "fullset": {"price": "10350"},
 }
 
 def offers_ld(kid, url):
@@ -344,7 +344,7 @@ def breadcrumb_ld(lang, trail):
 # =======================================================================
 # per-row prices for multi-variant products on cards: (label, old, new)
 CARD_PRICE_ROWS = {
-    "bumpers": [("Front", "€1,000", "€850"), ("Rear", "€900", "€765")],
+    "bumpers": [("Front", "€1,000", "€900"), ("Rear", "€900", "€810")],
 }
 
 def card_price_html(kid):
@@ -541,7 +541,7 @@ def build_home(lang):
           '<div class="container bf-inner">'
           '<span class="bf-kicker">Limited time offer</span>'
           '<h2 class="bf-title">New Year <span class="pct">Sale</span></h2>'
-          '<p class="bf-sub"><span class="bf-off">&#8722;15%</span> off every steel body kit</p>'
+          '<p class="bf-sub"><span class="bf-off">&#8722;10%</span> off every steel body kit</p>'
           '<a href="{{ROOT}}products/" class="btn btn-primary btn-lg magnetic">Shop the sale</a>'
           '</div></section>')
     content = hero + bf + news_strip() + about_section() + products + why + gallery_section() + contact_section(True)

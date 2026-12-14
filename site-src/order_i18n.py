@@ -13,13 +13,13 @@ TRANSFER_DISCOUNT = 3
 
 # Orderable options per product: (key, price EUR after sale, label per language)
 OPTIONS = {
-  "wrc":     [("kit", 8415, {})],
-  "kit22b":  [("kit", 7565, {})],
-  "bumpers": [("front", 850, {"en":"Front bumper","ja":"フロントバンパー","zh":"前保险杠","vi":"Cản trước","th":"กันชนหน้า","ko":"프런트 범퍼"}),
-              ("rear", 765, {"en":"Rear bumper","ja":"リアバンパー","zh":"后保险杠","vi":"Cản sau","th":"กันชนหลัง","ko":"리어 범퍼"}),
-              ("both", 1615, {"en":"Front + rear bumper","ja":"フロント＋リアバンパー","zh":"前+后保险杠","vi":"Cản trước + sau","th":"กันชนหน้า + หลัง","ko":"프런트 + 리어 범퍼"})],
-  "wing":    [("wing", 1445, {})],
-  "fullset": [("set", 9775, {})],
+  "wrc":     [("kit", 8910, {})],
+  "kit22b":  [("kit", 8010, {})],
+  "bumpers": [("front", 900, {"en":"Front bumper","ja":"フロントバンパー","zh":"前保险杠","vi":"Cản trước","th":"กันชนหน้า","ko":"프런트 범퍼"}),
+              ("rear", 810, {"en":"Rear bumper","ja":"リアバンパー","zh":"后保险杠","vi":"Cản sau","th":"กันชนหลัง","ko":"리어 범퍼"}),
+              ("both", 1710, {"en":"Front + rear bumper","ja":"フロント＋リアバンパー","zh":"前+后保险杠","vi":"Cản trước + sau","th":"กันชนหน้า + หลัง","ko":"프런트 + 리어 범퍼"})],
+  "wing":    [("wing", 1530, {})],
+  "fullset": [("set", 10350, {})],
 }
 
 T = {

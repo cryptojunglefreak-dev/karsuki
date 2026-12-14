@@ -7,7 +7,8 @@
   "bumpers:rear": "price_1UmUKV1zfbvXPZrLWFdsoFUR",
   "bumpers:both": "price_1UmUKW1zfbvXPZrLyXQWW7s7",
   "wing:wing": "price_1UmUKX1zfbvXPZrLy9zu6G8J",
-  "fullset:set": "price_1UmUKY1zfbvXPZrLklW8PV0p"
+  "fullset:set": "price_1UmUKY1zfbvXPZrLklW8PV0p",
+  "skirts:set": "price_1UmV9t1zfbvXPZrLHYJ0yBLy"
  },
  "shipping": {
   "PL_0": "price_1Ul7HI1zfbvXPZrLW0pGZj4S",
@@ -110,7 +111,16 @@
   "fullset:set|ME": "https://buy.stripe.com/28EfZ9eR5bgoeNK6ZE2sM2Z",
   "fullset:set|NA": "https://buy.stripe.com/6oUbIT24j84c9tq2Jo2sM30",
   "fullset:set|OC": "https://buy.stripe.com/bJebIT4crfwE8pm97M2sM31",
-  "fullset:set|ROW": "https://buy.stripe.com/00w4gr38ncksfRO5VA2sM32"
+  "fullset:set|ROW": "https://buy.stripe.com/00w4gr38ncksfRO5VA2sM32",
+  "skirts:set|PL": "https://buy.stripe.com/dRm9AL10fbgo4966ZE2sM33",
+  "skirts:set|EU1": "https://buy.stripe.com/8x26ozaAP84c9tq0Bg2sM34",
+  "skirts:set|EU2": "https://buy.stripe.com/4gM14f9wL4S09tq5VA2sM35",
+  "skirts:set|EUX": "https://buy.stripe.com/3cI00bfV94S0fRO2Jo2sM36",
+  "skirts:set|ASIA": "https://buy.stripe.com/9B64greR598geNK83I2sM37",
+  "skirts:set|ME": "https://buy.stripe.com/3cI6oz4crgAIeNK4Rw2sM38",
+  "skirts:set|NA": "https://buy.stripe.com/aFa6oz24jack0WUes62sM39",
+  "skirts:set|OC": "https://buy.stripe.com/7sY4grgZdfwE7libfU2sM3a",
+  "skirts:set|ROW": "https://buy.stripe.com/9B6bITfV9gAI6he97M2sM3b"
  },
  "ship_product": "prod_Vmg9sZqTMVZKDH",
  "shipping_v1": {
@@ -289,5 +299,6 @@
   "fullset:set|NA": "https://buy.stripe.com/fZu5kv6kz7088pm1Fk2sM1Z",
   "fullset:set|OC": "https://buy.stripe.com/6oUeV57oD84cfRObfU2sM20",
   "fullset:set|ROW": "https://buy.stripe.com/7sYfZ9cIXack7li83I2sM21"
- }
+ },
+ "skirts_product": "prod_Vo7OOPZvzTjSle"
 }

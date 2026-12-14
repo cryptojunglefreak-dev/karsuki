@@ -20,6 +20,7 @@ OPTIONS = {
               ("both", 1710, {"en":"Front + rear bumper","ja":"フロント＋リアバンパー","zh":"前+后保险杠","vi":"Cản trước + sau","th":"กันชนหน้า + หลัง","ko":"프런트 + 리어 범퍼"})],
   "wing":    [("wing", 1530, {})],
   "fullset": [("set", 10350, {})],
+  "skirts":  [("set", 800, {})],
 }
 
 T = {
@@ -114,7 +115,7 @@ PAY_ENDPOINT = ""
 # The legal links appear in the footer once "name" is filled in.
 COMPANY = {
     "name": "KARSUKI – Łukasz Dzierżyk",
-    "address": "Mszczonkowska 35, 05-555 Tarczyn, Poland",
+    "address": "Mszczonowska 35, 05-555 Tarczyn, Poland",
     "nip": "",           # Polish tax ID (NIP)
     "vat_eu": "",        # EU VAT number, e.g. PL1234567890
     "email": "info@karsuki.com",
@@ -123,7 +124,8 @@ COMPANY = {
 
 # Packed crate weight per option, kg (shipping tier = total order weight)
 WEIGHTS = {"wrc:kit": 75, "kit22b:kit": 70, "bumpers:front": 15, "bumpers:rear": 14,
-           "bumpers:both": 29, "wing:wing": 12, "fullset:set": 130}
+           "bumpers:both": 29, "wing:wing": 12, "fullset:set": 130,
+           "skirts:set": 30}
 TIERS = [20, 50, 100, 200]          # upper limits in kg; heavier -> use the form
 ZONES = {
   "PL":   ["PL"],

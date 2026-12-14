@@ -152,15 +152,29 @@ KITS = {
   "specs":[["Includes","Fenders, quarters, bumpers, wing"],["Panels","0.8mm Zincore steel"],["Composite","FRP + carbon, epoxy"],["Hardware","Stainless steel"]],
   "images":["fullset.jpg","2025/06/metalbodykit22b.jpg","bumper6.jpg","spoiler1.jpg","2026/02/WhatsApp-Image-2026-02-13-at-14.40.32-1024x678.jpeg"]},
 }
-PRODUCT_ORDER = ["wrc","kit22b","bumpers","wing","fullset"]
+KITS["skirts"] = {
+  "slug":"22b-side-skirts","order":6,"card":"skirts1.jpg","hero":"skirts1.jpg",
+  "platform":"Subaru Impreza 22B","blurb":"prodSkirtDesc",
+  "eyebrow":"Side Skirts · 22B","title":"22B Side Skirts","tag":"22B SIDE SKIRTS / サイドスカート",
+  "desc":[
+    "The only steel side skirts for the Subaru Impreza 22B in the world. We reproduced them 1:1 from the original part: every line, step and notch follows the factory skirt, so they fit exactly where the originals sit.",
+    "Steel gives them a rigidity and durability the factory parts never had. They hold their shape, shrug off stone chips and knocks, and will not crack or warp with age.",
+    "Built to the highest standard and hand-finished with the same care that goes into our pressed steel body panels. Every set is checked before it leaves the workshop.",
+    "The set includes the left and right skirt, both end caps and a complete kit of clips and mounting brackets for the original mounting points. As with any body part, test-fit before final paint."],
+  "specs":[["Material","Steel"],["Fit","1:1 to the original"],["In the set","Left + right, end caps"],["Mounting","Full clip & bracket kit"]],
+  "images":["skirts1.jpg","skirts2.jpg","skirts3.jpg","skirts4.jpg"]}
+PRODUCT_ORDER = ["wrc","kit22b","bumpers","wing","fullset","skirts"]
+# products shown with the New Year promo (old price struck through); others show a "New" tag
+SALE_KIDS = {"wrc","kit22b","bumpers","wing","fullset"}
 
-# Prices (display strings). No price for the "coming soon" dashboard panel.
+# Prices (display strings).
 PRICES = {
     "wrc":     "€9,900",
     "kit22b":  "€8,900",
     "bumpers": "Front €1,000 · Rear €900",
     "wing":    "€1,700",
     "fullset": "€11,500",
+    "skirts":  "€800",
 }
 # New Year -10% sale display prices (old price shown struck-through)
 PRICES_NEW = {
@@ -169,6 +183,7 @@ PRICES_NEW = {
     "bumpers": "Front €900 · Rear €810",
     "wing":    "€1,530",
     "fullset": "€10,350",
+    "skirts":  "€800",
 }
 SALE_TAG = "New Year &#8722;10&#37;"
 
@@ -207,6 +222,7 @@ PRICE_DATA = {
     "bumpers": {"low": "810", "high": "900"},
     "wing":    {"price": "1530"},
     "fullset": {"price": "10350"},
+    "skirts":  {"price": "800"},
 }
 
 def offers_ld(kid, url):
@@ -221,6 +237,11 @@ def offers_ld(kid, url):
 # per-language kit translations (eyebrow, desc, specs) from kit-i18n.js
 import kit_i18n_data as _kd
 KITS_I18N = _kd.DATA
+import skirts_i18n as _sk
+for _l, _d in _sk.KIT.items():
+    KITS_I18N.setdefault(_l, {})["skirts"] = _d
+for _l, _d in _sk.T.items():
+    T.setdefault(_l, {}).update(_d)
 
 # =======================================================================
 # HELPERS
@@ -349,6 +370,8 @@ CARD_PRICE_ROWS = {
 
 def card_price_html(kid):
     rows = CARD_PRICE_ROWS.get(kid)
+    if kid not in SALE_KIDS:
+        return '<span class="card-price"><span class="pn reg">%s</span></span>' % esc(PRICES_NEW[kid])
     if not rows:
         return ('<span class="card-price"><span class="po">%s</span> <span class="pn">%s</span></span>'
                 % (esc(PRICES[kid]), esc(PRICES_NEW[kid])))
@@ -366,14 +389,14 @@ def product_card(kid, lang):
       '<span class="card-badge">{{t:galleryWord}} · %d %s</span></div>'
       '<div class="card-body"><span class="card-index">%02d</span><h3>%s</h3>'
       '<p>{{t:%s}}</p>'
-      '<span class="card-tag">[[SALETAG]]</span>'
+      '[[SALETAG]]'
       '<div class="card-foot">[[CARDPRICE]]'
       '[[CARDBUY]]'
       '<span class="card-cta">{{t:viewProduct}} <span aria-hidden="true">&rarr;</span></span></div>'
       '</div></a>'
       % (k["slug"], esc(k["title"]), k["card"],
          esc(k["title"]), n, word, k["order"], esc(k["title"]), k["blurb"],
-         )).replace('[[SALETAG]]', SALE_TAG).replace('[[CARDPRICE]]', card_price_html(kid)).replace('[[CARDBUY]]',
+         )).replace('[[SALETAG]]', ('<span class="card-tag">%s</span>' % SALE_TAG) if kid in SALE_KIDS else '<span class="card-tag is-new">{{t:newTag}}</span>').replace('[[CARDPRICE]]', card_price_html(kid)).replace('[[CARDBUY]]',
         ('<span class="card-buy" role="link" tabindex="0" data-buy-href="{{ROOT}}%s/#buy">{{t:buyNow}}</span>' % k["slug"]) if pay_live() else '')
 
 def soon_card(lang):
@@ -486,7 +509,7 @@ def contact_section(with_video=True):
     </section>'''
 
 def products_grid(lang):
-    cards = "".join(product_card(k, lang) for k in PRODUCT_ORDER) + soon_card(lang)
+    cards = "".join(product_card(k, lang) for k in PRODUCT_ORDER)
     return '<div class="card-grid">' + cards + '</div>'
 
 # ---- HOME ----
@@ -796,7 +819,7 @@ def build_product(lang, kid):
       '<div class="pp-copy">'
       '<p class="eyebrow pp-eyebrow reveal"><span class="tick"></span><span>%s</span></p>'
       '<h1 class="pp-title reveal">%s</h1>'
-      '<p class="pp-price reveal"><span class="pl">{{t:priceLabel}}</span> <span class="po">%s</span> <span class="pv sale">%s</span> <span class="ptag">%s</span></p>'
+      '[[PRICELINE]]'
       '[[TRANSFER]]'
       '<div class="pp-desc reveal">%s</div>'
       '<div class="pp-specs-wrap reveal"><p class="eyebrow" style="margin-bottom:6px"><span class="tick"></span><span>{{t:specification}}</span></p>'
@@ -809,7 +832,14 @@ def build_product(lang, kid):
       '<section class="section" style="padding-top:0">'
       '<div class="container"><div class="section-head related-head">'
       '<h2 class="section-title reveal">{{t:relatedTitle}}</h2></div>%s</div></section>'
-      % (esc(eyebrow), esc(k["title"]), esc(PRICES[kid]), esc(PRICES_NEW[kid]), SALE_TAG, desc_html, specs_html, gallery, related))
+      % (esc(eyebrow), esc(k["title"]), desc_html, specs_html, gallery, related))
+    if kid in SALE_KIDS:
+        priceline = ('<p class="pp-price reveal"><span class="pl">{{t:priceLabel}}</span> <span class="po">%s</span> <span class="pv sale">%s</span> <span class="ptag">%s</span></p>'
+                     % (esc(PRICES[kid]), esc(PRICES_NEW[kid]), SALE_TAG))
+    else:
+        priceline = ('<p class="pp-price reveal"><span class="pl">{{t:priceLabel}}</span> <span class="pv">%s</span> <span class="ptag is-new">{{t:newTag}}</span></p>'
+                     % esc(PRICES_NEW[kid]))
+    content = content.replace('[[PRICELINE]]', priceline)
     content = content.replace('[[BUYBOX]]', buybox)
     content = content.replace('[[TRANSFER]]', transfer_price_html(kid))
     content = content.replace('[[ACTIONS]]', product_actions(lang, kid))
@@ -913,8 +943,16 @@ def build_soon(lang):
 # =======================================================================
 # SITEMAP + ROBOTS
 # =======================================================================
+def build_redirect(lang, target_slug):
+    url = page_url(lang, target_slug)
+    return ('<!doctype html><html lang="%s"><head><meta charset="utf-8" />'
+            '<title>Redirecting…</title><meta name="robots" content="noindex" />'
+            '<link rel="canonical" href="%s" /><meta http-equiv="refresh" content="0; url=%s" />'
+            '<script>location.replace("%s"+location.hash);</script></head>'
+            '<body><a href="%s">%s</a></body></html>' % (lang, canon(lang, target_slug), url, url, url, canon(lang, target_slug)))
+
 def all_slugs():
-    slugs = ["", "products", "about", "contact", "wrc-dashboard-panel"]
+    slugs = ["", "products", "about", "contact"]
     slugs += [KITS[k]["slug"] for k in PRODUCT_ORDER]
     return slugs
 
@@ -948,7 +986,7 @@ def main():
         write_page(L, "products", build_products(L)); count += 1
         write_page(L, "about", build_about(L)); count += 1
         write_page(L, "contact", build_contact(L)); count += 1
-        write_page(L, "wrc-dashboard-panel", build_soon(L)); count += 1
+        write_page(L, "wrc-dashboard-panel", build_redirect(L, "22b-side-skirts")); count += 1
         write_page(L, "order-confirmed", build_thanks(L)); count += 1
         for _s in ("terms", "returns", "privacy"):
             write_page(L, _s, build_legal(L, _s)); count += 1

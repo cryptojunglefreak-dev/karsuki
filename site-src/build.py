@@ -319,7 +319,12 @@ def hreflang_block(slug):
 
 TOKEN_RE = re.compile(r"\{\{t:([A-Za-z0-9_]+)\}\}")
 
+import seo_ja as SJ
+
 def render(lang, slug, *, title, desc, keywords, ogtype, ogimage, ogalt, jsonld, content):
+    if lang == "ja" and slug in SJ.PAGES:
+        jt, jd, jk = SJ.PAGES[slug]
+        title = jt; desc = jd or desc; keywords = jk or keywords
     doc = HEAD + HEADER + content + FOOTER
     repl = {
         "{{LANG}}": LANG_META[lang]["hl"],
@@ -533,9 +538,13 @@ def news_strip():
     return ('<section class="news-strip"><div class="container news-grid">'
       '<div class="news-card reveal"><span class="news-badge">{{t:newBadge}}</span>'
       '<h3>{{t:payNewTitle}}</h3><p>{{t:payNewText}}</p>' + PAY_BADGES + '</div>'
-      '<div class="news-card reveal is-soon"><span class="news-badge soon">{{t:soonBadge}}</span>'
+      + (('<a class="news-card news-card-link reveal" href="%s" target="_blank" rel="noopener">'
+          '<span class="news-badge">{{t:shopOpenBadge}}</span>'
+          '<h3>{{t:shopOpenTitle}}</h3><p>{{t:shopOpenText}}</p>'
+          '<span class="news-cta">{{t:shopCta}} <span aria-hidden="true">&rarr;</span></span></a>' % CI.SHOP_URL) if getattr(CI, "SHOP_URL", "") else
+      ('<div class="news-card reveal is-soon"><span class="news-badge soon">{{t:soonBadge}}</span>'
       '<h3>{{t:shopTitle}}</h3><p>{{t:shopText}}</p>'
-      '<span class="news-loader" aria-hidden="true"><span class="soon-loader-track"><span class="soon-loader-fill"></span></span></span></div>'
+      '<span class="news-loader" aria-hidden="true"><span class="soon-loader-track"><span class="soon-loader-fill"></span></span></span></div>')) +
       '</div></section>')
 
 def build_home(lang):
@@ -947,7 +956,7 @@ def build_product(lang, kid):
       '<div class="pp-grid">'
       '<div class="pp-copy">'
       '<p class="eyebrow pp-eyebrow reveal"><span class="tick"></span><span>%s</span></p>'
-      '<h1 class="pp-title reveal">%s</h1>'
+      '<h1 class="pp-title reveal">%s[[H1SUB]]</h1>'
       '[[PRICELINE]]'
       '[[TRANSFER]]'
       '<div class="pp-desc reveal">%s</div>'
@@ -969,6 +978,7 @@ def build_product(lang, kid):
         priceline = ('<p class="pp-price reveal"><span class="pl">{{t:priceLabel}}</span> <span class="pv">%s</span> <span class="ptag is-new">{{t:newTag}}</span></p>'
                      % esc(PRICES_NEW[kid]))
     content = content.replace('[[PRICELINE]]', priceline)
+    content = content.replace('[[H1SUB]]', ('<span class="pp-sub">%s</span>' % esc(SJ.PRODUCTS[kid][0])) if (lang == "ja" and kid in SJ.PRODUCTS) else '')
     content = content.replace('[[BUYBOX]]', buybox)
     content = content.replace('[[TRANSFER]]', transfer_price_html(kid))
     content = content.replace('[[ACTIONS]]', product_actions(lang, kid))
@@ -981,10 +991,16 @@ def build_product(lang, kid):
     composite = kid in ("bumpers", "wing", "skirts")
     seo_title = "%s — %s for %s | KARSUKI" % (k["title"], "FRP Carbon Parts" if composite else "Steel Panels", k["platform"])
     seo_desc = t(lang, k["blurb"])
+    seo_kw = "%s, %s, Subaru, %s, Zeton Garage, KARSUKI" % (k["title"], k["platform"], "FRP carbon body parts" if composite else "steel body panels")
+    ld_name = k["title"]
+    if lang == "ja" and kid in SJ.PRODUCTS:
+        jn, jt, jd, jk = SJ.PRODUCTS[kid]
+        seo_title, seo_desc, ld_name = jt, jd, jn
+        seo_kw = jk + "," + SJ.KW_BASE
     ogimg = DOMAIN + hero_local
 
     ld = [
-        {"@context":"https://schema.org","@type":"Product","name":k["title"],
+        {"@context":"https://schema.org","@type":"Product","name":ld_name,"alternateName":k["title"],
          "image":[ogimg],"description":seo_desc,"brand":{"@type":"Brand","name":"Zeton Garage"},
          "category":"Automotive body panels","material":"FRP composite with carbon fibre" if composite else "Steel",
          "url":canon(lang,slug),
@@ -993,7 +1009,7 @@ def build_product(lang, kid):
     ]
     jsonld = "\n".join(jsonld_script(o) for o in ld)
     return render(lang, slug, title=seo_title, desc=seo_desc,
-        keywords="%s, %s, Subaru, %s, Zeton Garage, KARSUKI" % (k["title"], k["platform"], "FRP carbon body parts" if composite else "steel body panels"),
+        keywords=seo_kw,
         ogtype="product", ogimage=ogimg, ogalt=k["title"], jsonld=jsonld, content=content)
 
 # ---- PRODUCTS HUB ----
@@ -1086,6 +1102,9 @@ def all_slugs():
     slugs += [KITS[k]["slug"] for k in PRODUCT_ORDER]
     return slugs
 
+import datetime as _dt
+LASTMOD = _dt.date.today().isoformat()
+
 def build_sitemap():
     XH = 'xmlns:xhtml="http://www.w3.org/1999/xhtml"'
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -1094,6 +1113,7 @@ def build_sitemap():
         for L in LANGS:
             out.append("  <url>")
             out.append("    <loc>%s</loc>" % canon(L, slug))
+            out.append("    <lastmod>%s</lastmod>" % LASTMOD)
             for A in LANGS:
                 out.append('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (LANG_META[A]["hl"], canon(A, slug)))
             out.append('    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % canon("en", slug))

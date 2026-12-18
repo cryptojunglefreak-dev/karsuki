@@ -319,11 +319,11 @@ def hreflang_block(slug):
 
 TOKEN_RE = re.compile(r"\{\{t:([A-Za-z0-9_]+)\}\}")
 
-import seo_ja as SJ
+import seo_i18n as SEO
 
 def render(lang, slug, *, title, desc, keywords, ogtype, ogimage, ogalt, jsonld, content):
-    if lang == "ja" and slug in SJ.PAGES:
-        jt, jd, jk = SJ.PAGES[slug]
+    if slug in SEO.PAGES.get(lang, {}):
+        jt, jd, jk = SEO.PAGES[lang][slug]
         title = jt; desc = jd or desc; keywords = jk or keywords
     doc = HEAD + HEADER + content + FOOTER
     repl = {
@@ -595,10 +595,14 @@ def build_home(lang):
     content = hero + bf + news_strip() + about_section() + products + why + gallery_section() + contact_section(True)
 
     ld = [
-        {"@context":"https://schema.org","@type":"Organization","name":"KARSUKI",
-         "url":DOMAIN+"/","description":t(lang,"footerTagline"),"areaServed":"Asia","brand":"Zeton Garage",
-         "address":{"@type":"PostalAddress","addressRegion":"Asia"}},
-        {"@context":"https://schema.org","@type":"WebSite","name":"KARSUKI","url":DOMAIN+"/"},
+        {"@context":"https://schema.org","@type":"Organization","name":"KARSUKI","alternateName":"KARSUKI Works",
+         "url":DOMAIN+"/","logo":DOMAIN+"/KARSUKI/karsuki-logo.png","description":t(lang,"footerTagline"),
+         "brand":{"@type":"Brand","name":"Zeton Garage"},
+         "areaServed":["JP","TH","SG","MY","HK","TW","KR","CN","VN","PH","ID","AU","NZ","US","GB","DE","PL"],
+         "address":{"@type":"PostalAddress","streetAddress":"Mszczonowska 35","postalCode":"05-555","addressLocality":"Tarczyn","addressCountry":"PL"},
+         "contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"info@karsuki.com","availableLanguage":["en","ja","zh","ko","th","vi","pl"]},
+         "sameAs":["https://www.instagram.com/karsukiworks/","https://shop.karsuki.com/"]},
+        {"@context":"https://schema.org","@type":"WebSite","name":"KARSUKI","url":DOMAIN+"/","inLanguage":LANG_META[lang]["hl"]},
     ]
     jsonld = "\n".join(jsonld_script(o) for o in ld)
     title = "KARSUKI, Premium Steel Body Kit for Subaru Icons | Official Distributor for Asia"
@@ -978,7 +982,8 @@ def build_product(lang, kid):
         priceline = ('<p class="pp-price reveal"><span class="pl">{{t:priceLabel}}</span> <span class="pv">%s</span> <span class="ptag is-new">{{t:newTag}}</span></p>'
                      % esc(PRICES_NEW[kid]))
     content = content.replace('[[PRICELINE]]', priceline)
-    content = content.replace('[[H1SUB]]', ('<span class="pp-sub">%s</span>' % esc(SJ.PRODUCTS[kid][0])) if (lang == "ja" and kid in SJ.PRODUCTS) else '')
+    _sp = SEO.PRODUCTS.get(lang, {}).get(kid)
+    content = content.replace('[[H1SUB]]', ('<span class="pp-sub">%s</span>' % esc(_sp[0])) if (_sp and _sp[0]) else '')
     content = content.replace('[[BUYBOX]]', buybox)
     content = content.replace('[[TRANSFER]]', transfer_price_html(kid))
     content = content.replace('[[ACTIONS]]', product_actions(lang, kid))
@@ -993,15 +998,17 @@ def build_product(lang, kid):
     seo_desc = t(lang, k["blurb"])
     seo_kw = "%s, %s, Subaru, %s, Zeton Garage, KARSUKI" % (k["title"], k["platform"], "FRP carbon body parts" if composite else "steel body panels")
     ld_name = k["title"]
-    if lang == "ja" and kid in SJ.PRODUCTS:
-        jn, jt, jd, jk = SJ.PRODUCTS[kid]
-        seo_title, seo_desc, ld_name = jt, jd, jn
-        seo_kw = jk + "," + SJ.KW_BASE
+    _sp = SEO.PRODUCTS.get(lang, {}).get(kid)
+    if _sp:
+        jn, jt, jd, jk = _sp
+        seo_title, seo_desc = jt, jd
+        ld_name = jn or k["title"]
+        seo_kw = jk + "," + SEO.KW[lang]
     ogimg = DOMAIN + hero_local
 
     ld = [
         {"@context":"https://schema.org","@type":"Product","name":ld_name,"alternateName":k["title"],
-         "image":[ogimg],"description":seo_desc,"brand":{"@type":"Brand","name":"Zeton Garage"},
+         "image":[ogimg] + [DOMAIN + img_local(p) for p in k["images"][1:5]],"description":seo_desc,"brand":{"@type":"Brand","name":"Zeton Garage"},
          "category":"Automotive body panels","material":"FRP composite with carbon fibre" if composite else "Steel",
          "url":canon(lang,slug),
          "offers":offers_ld(kid, canon(lang,slug))},

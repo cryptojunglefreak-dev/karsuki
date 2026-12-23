@@ -46,8 +46,7 @@
     var layers = srcs.map(function (s, i) {
       var im = document.createElement("img");
       im.className = "pg-layer" + (i === 0 ? " active" : "");
-      im.loading = i < 2 ? "eager" : "lazy";
-      im.decoding = "async";
+            im.decoding = "async";
       im.alt = "";
       (function (src) {
         im.addEventListener("error", function onceE() {
@@ -55,15 +54,18 @@
           if (src.remote && im.src !== src.remote) im.src = src.remote;
         });
       })(s);
-      im.src = s.full;
+      if (i === 0) im.src = s.full;
       stage.insertBefore(im, stage.firstChild);
       return im;
     });
 
     var strip = g.querySelector(".pg-thumbs");
     var idx = 0, timer = null, paused = false;
+    function need(i) { i = (i % n + n) % n; if (!layers[i].getAttribute("src")) layers[i].src = srcs[i].full; }
+    if (n > 1) window.addEventListener("load", function () { need(1); });
     function go(i) {
       idx = (i % n + n) % n;
+      need(idx); need(idx + 1);
       layers.forEach(function (l, k) { l.classList.toggle("active", k === idx); });
       thumbs.forEach(function (t, k) { t.classList.toggle("active", k === idx); });
       if (counter) counter.textContent = (idx + 1) + " / " + n;

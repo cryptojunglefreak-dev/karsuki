@@ -4,6 +4,9 @@
    cursor glow · scroll progress · magnetic · tilt · counters
    3D steel fender (Three.js)
    ========================================================= */
+/* photo name -> name of its light WebP copy in /assets/img/ (made by site-src/web_images.py) */
+function KARSUKI_IMG(n) { return n.replace(/\.[^.]*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+
 (function () {
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -147,6 +150,16 @@
       if (r && img.src !== r) img.src = r;
     });
   });
+
+  /* ---- Card backgrounds: load just before they scroll into view ---- */
+  var bgEls = [].slice.call(document.querySelectorAll("[data-bg]"));
+  function setBg(el) { el.style.setProperty("--why-bg", "url('" + el.getAttribute("data-bg") + "')"); }
+  if ("IntersectionObserver" in window) {
+    var bgIo = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { setBg(e.target); bgIo.unobserve(e.target); } });
+    }, { rootMargin: "500px 0px" });
+    bgEls.forEach(function (el) { bgIo.observe(el); });
+  } else { bgEls.forEach(setBg); }
 
   /* ---- Lazy fallback ---- */
   if (!("loading" in HTMLImageElement.prototype) && "IntersectionObserver" in window) {
@@ -620,7 +633,7 @@
     var base = d.img.split("/").pop();
     var s = document.createElement("div"); s.className = "slide";
     var im = document.createElement("div"); im.className = "slide-img";
-    im.style.backgroundImage = "url('KARSUKI/" + base + "'), url('" + UP + d.img + "')";
+    im.setAttribute("data-src", "/assets/img/" + KARSUKI_IMG(base) + "-l.webp");
     s.appendChild(im); track.appendChild(s); slides.push(s);
 
     var b = document.createElement("button");
@@ -629,7 +642,13 @@
     dotsWrap.appendChild(b); dots.push(b);
   });
 
+  var near = false;                       // photos load one ahead, and only once the gallery is close
+  function need(i) {
+    var im = slides[(i % n + n) % n].firstChild, s = im.getAttribute("data-src");
+    if (s && near) { im.style.backgroundImage = "url('" + s + "')"; im.removeAttribute("data-src"); }
+  }
   function render() {
+    need(idx); need(idx + 1);
     for (var i = 0; i < n; i++) {
       slides[i].classList.toggle("active", i === idx);
       dots[i].classList.toggle("active", i === idx);
@@ -669,6 +688,12 @@
   }
 
   render();
+  if ("IntersectionObserver" in window) {
+    var nio = new IntersectionObserver(function (e) {
+      if (e[e.length - 1].isIntersecting) { near = true; need(idx); need(idx + 1); nio.disconnect(); }
+    }, { rootMargin: "600px 0px" });
+    nio.observe(root);
+  } else { near = true; need(idx); need(idx + 1); }
   if (!reduce) { last = performance.now(); requestAnimationFrame(loop); }
 })();
 
@@ -715,8 +740,18 @@
     });
   });
 
-  activate(0);
-  play(vids[0]);
+  /* nothing is downloaded until the section is close to the screen */
+  function begin() {
+    var ps = vids[0].getAttribute("data-poster"); if (ps) vids[0].poster = ps;
+    activate(0); play(vids[0]);
+    vids[1].preload = "auto";
+  }
+  if ("IntersectionObserver" in window) {
+    var vio = new IntersectionObserver(function (e) {
+      if (e[e.length - 1].isIntersecting) { vio.disconnect(); begin(); }
+    }, { rootMargin: "500px 0px" });
+    vio.observe(wrap);
+  } else begin();
 })();
 
 /* =========================================================
@@ -741,15 +776,29 @@
     var base = p.split("/").pop();
     var d = document.createElement("div");
     d.className = "about-slide" + (i === 0 ? " active" : "");
-    d.style.backgroundImage = "url('KARSUKI/" + base + "'), url('" + UP + p + "')";
+    d.setAttribute("data-src", "/assets/img/" + KARSUKI_IMG(base) + "-l.webp");
     wrap.appendChild(d);
     return d;
   });
   if (els.length < 2) return;
   var idx = 0;
-  setInterval(function () {
-    els[idx].classList.remove("active");
-    idx = (idx + 1) % els.length;
-    els[idx].classList.add("active");
-  }, 3000);
+  function need(i) {
+    var d = els[i % els.length], s = d.getAttribute("data-src");
+    if (s) { d.style.backgroundImage = "url('" + s + "')"; d.removeAttribute("data-src"); }
+  }
+  function begin() {
+    need(0); need(1);
+    setInterval(function () {
+      els[idx].classList.remove("active");
+      idx = (idx + 1) % els.length;
+      need(idx); need(idx + 1);
+      els[idx].classList.add("active");
+    }, 3000);
+  }
+  if ("IntersectionObserver" in window) {
+    var aio = new IntersectionObserver(function (e) {
+      if (e[e.length - 1].isIntersecting) { aio.disconnect(); begin(); }
+    }, { rootMargin: "500px 0px" });
+    aio.observe(wrap);
+  } else begin();
 })();

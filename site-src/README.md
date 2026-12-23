@@ -60,6 +60,16 @@ That's **10 pages × 6 languages = 60 pages**, plus sitemap and robots.
   3. if the car sits elsewhere in the frame, adjust `CAR` / `MOBILE` at the top of `hero_images.py`, and `CAR_L`, `CAR_R`, `crop` in `hero-restore.js`
   4. raise `?v=1` in the hero block of `build.py`, then Rebuild.
 
+## Photos and speed
+
+- The site shows light WebP copies from `../assets/img/`; originals in `/KARSUKI/` stay as they are.
+- New photo: put the original in `/KARSUKI/`, add its name in `build.py` (or `EXTRA_IMAGES` for the slideshow), run `python3 web_images.py /path/to/KARSUKI`, then Rebuild.
+- Fonts are served from `../assets/fonts/` (no Google Fonts requests).
+
+## Gadget Shop button
+
+`cart_i18n.py`: change `GADGET_SHOP_READY = False` to `True` and Rebuild; the header button and phone menu then link to the shop.
+
 ## Language switcher
 
 The flag menu now links to the **same page in the other language**

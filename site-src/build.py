@@ -271,6 +271,8 @@ for _l, _v in _HERO_T.items():
         ("hrBefore", "hrAfter", "hrS1", "hrS2", "hrS2spec", "hrMove", "hrDrag", "hrAltBefore", "hrAltAfter"), _v)))
 _SPLIT_T = {"en": ("Only front", "Only rear"), "ja": ("フロントのみ", "リアのみ"), "zh": ("仅前翼子板", "仅后翼子板"),
             "vi": ("Chỉ vè trước", "Chỉ hông sau"), "th": ("เฉพาะแก้มหน้า", "เฉพาะบังโคลนหลัง"), "ko": ("프런트만", "리어만")}
+for _l, _g in {"en": "Gadget Shop", "ja": "グッズショップ", "zh": "周边商店", "vi": "Shop phụ kiện", "th": "Gadget Shop", "ko": "굿즈 숍"}.items():
+    T.setdefault(_l, {})["gadgetShop"] = _g
 for _l, (_f, _r) in _SPLIT_T.items():
     T.setdefault(_l, {}).update({"onlyFront": _f, "onlyRear": _r})
 
@@ -313,6 +315,31 @@ def img_local(p):
 
 def img_remote(p):
     return UP + p
+
+# light WebP copies made by web_images.py: t = 176 px, 400, 800, l = full size
+def web(p, size):
+    s = re.sub(r"[^a-z0-9]+", "-", os.path.splitext(p.split("/")[-1])[0].lower()).strip("-")
+    f = "/assets/img/%s-%s.webp" % (s, size)
+    if not os.path.exists(os.path.join(OUT, f.lstrip("/"))):
+        raise SystemExit("No light copy of %s - run web_images.py first (see README)" % p)
+    return f
+
+# slideshow photos used by script.js (web_images.py converts these too)
+EXTRA_IMAGES = ["6.jpg", "7.jpg", "8.jpg", "10.jpg", "11.jpg",
+    "wrc-1.jpg", "metalbodykit22b.jpg",
+    "0cba216d-e824-4ad9-988a-f9e4cfc1dc02-1024x768.jpeg", "fb476c1a-5046-4f49-b88e-9cc794a42e1e-1024x709.jpeg",
+    "7f5795f5-9a1d-4921-baae-93a62af5eeb2-1024x731.jpeg", "b3a95954-872e-41d7-b7a5-fd87875ebfc7-1024x576.jpeg",
+    "745b04f4-f0ec-40e8-8839-29b4def2ad71-1024x606.jpeg"]
+
+def gadget_btn():
+    if CI.GADGET_SHOP_READY:
+        return '<a href="%s/" class="btn btn-sm btn-primary nav-cta">{{t:gadgetShop}}</a>' % CI.SHOP_URL
+    return '<button type="button" class="btn btn-sm btn-primary nav-cta is-soon" aria-disabled="true" data-soon="{{t:soonBadge}}">{{t:gadgetShop}}</button>'
+
+def gadget_menu():
+    if CI.GADGET_SHOP_READY:
+        return '<a href="%s/">{{t:gadgetShop}}</a>' % CI.SHOP_URL
+    return '<a class="is-soon" aria-disabled="true">{{t:gadgetShop}} <small>{{t:soonBadge}}</small></a>'
 
 # =======================================================================
 # PARTIAL LOADING + RENDER
@@ -368,6 +395,8 @@ def render(lang, slug, *, title, desc, keywords, ogtype, ogimage, ogalt, jsonld,
         "{{OGLOCALE}}": LANG_META[lang]["locale"],
         "{{JSONLD}}": jsonld,
         "{{ROOT}}": page_url(lang, ""),
+        "{{GADGETBTN}}": gadget_btn(),
+        "{{GADGETMENU}}": gadget_menu(),
         "{{LANGSWITCH}}": lang_switch(lang, slug),
         "{{SHOPCFG}}": shop_cfg(lang),
         "{{LEGAL}}": legal_footer(lang),
@@ -441,7 +470,7 @@ def product_card(kid, lang):
     word = t(lang,"photosWord") if n != 1 else t(lang,"photoWord")
     return (
       '<a class="product-card reveal tilt" href="{{ROOT}}%s/" aria-label="%s">'
-      '<div class="card-media"><img loading="lazy" decoding="async" src="/KARSUKI/%s" alt="%s" />'
+      '<div class="card-media"><img loading="lazy" decoding="async" src="%s" srcset="%s 400w, %s 800w" sizes="(max-width: 560px) 92vw, (max-width: 1024px) 46vw, 360px" width="800" height="550" alt="%s" />'
       '<span class="card-badge">{{t:galleryWord}} · %d %s</span></div>'
       '<div class="card-body"><span class="card-index">%02d</span><h3>%s</h3>'
       '<p>{{t:%s}}</p>'
@@ -450,7 +479,7 @@ def product_card(kid, lang):
       '[[CARDBUY]]'
       '<span class="card-cta">{{t:viewProduct}} <span aria-hidden="true">&rarr;</span></span></div>'
       '</div></a>'
-      % (k["slug"], esc(k["title"]), k["card"],
+      % (k["slug"], esc(k["title"]), web(k["card"], "800"), web(k["card"], "400"), web(k["card"], "800"),
          esc(k["title"]), n, word, k["order"], esc(k["title"]), k["blurb"],
          )).replace('[[SALETAG]]', ('<span class="card-tag">%s</span>' % SALE_TAG) if kid in SALE_KIDS else '<span class="card-tag is-new">{{t:newTag}}</span>').replace('[[CARDPRICE]]', card_price_html(kid)).replace('[[CARDBUY]]', card_buy_html(kid))
 
@@ -486,9 +515,9 @@ def why_grid():
     out = ['<div class="why-grid">']
     for bg,tk,dk,svg in cards:
         out.append(
-          '<article class="why-card reveal has-bg" style="--why-bg:url(\'/KARSUKI/%s\')">'
+          '<article class="why-card reveal has-bg" data-bg="%s">'
           '<div class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">%s</svg></div>'
-          '<h3>{{t:%s}}</h3><p>{{t:%s}}</p></article>' % (bg,svg,tk,dk))
+          '<h3>{{t:%s}}</h3><p>{{t:%s}}</p></article>' % (web(bg, "800"),svg,tk,dk))
     out.append('</div>')
     return "".join(out)
 
@@ -541,8 +570,8 @@ def gallery_section():
 def contact_section(with_video=True):
     vid = '''
       <div class="section-video" id="bgVideos" aria-hidden="true">
-        <video class="bgv active" data-i="0" autoplay muted playsinline preload="auto" poster="/KARSUKI/karsuki-poster.jpg"><source src="/KARSUKI/karsukivideo1-car.mp4" type="video/mp4" /></video>
-        <video class="bgv" data-i="1" muted playsinline preload="auto"><source src="/KARSUKI/karsukivideo2.mp4" type="video/mp4" /></video>
+        <video class="bgv active" data-i="0" muted playsinline preload="none" data-poster="/KARSUKI/karsuki-poster.jpg"><source src="/assets/video/contact-1.mp4" type="video/mp4" /></video>
+        <video class="bgv" data-i="1" muted playsinline preload="none"><source src="/assets/video/contact-2.mp4" type="video/mp4" /></video>
         <div class="section-video-tint"></div>
       </div>''' if with_video else ''
     return '''
@@ -818,7 +847,7 @@ def cart_items(lang):
         for key, price, labels in opts:
             nm = k["title"] if len(opts) == 1 else "%s — %s" % (k["title"], labels.get(lang) or labels.get("en"))
             items["%s:%s" % (kid, key)] = {"n": nm, "p": price, "kg": OI.WEIGHTS["%s:%s" % (kid, key)],
-                                           "img": "/KARSUKI/" + k["card"], "url": page_url(lang, k["slug"])}
+                                           "img": web(k["card"], "400"), "url": page_url(lang, k["slug"])}
     return items
 
 def cart_drawer(lang):
@@ -1000,17 +1029,17 @@ def build_product(lang, kid):
     for i, p in enumerate(k["images"]):
         thumbs.append(
           '<button type="button" class="pg-thumb%s" data-full="%s" data-remote="%s" aria-label="Photo %d">'
-          '<img loading="lazy" src="%s" onerror="this.onerror=null;this.src=\'%s\'" alt="" /></button>'
-          % (" active" if i==0 else "", img_local(p), img_remote(p), i+1, img_local(p), img_remote(p)))
+          '<img loading="lazy" decoding="async" src="%s" width="84" height="63" alt="" /></button>'
+          % (" active" if i==0 else "", web(p, "l"), img_local(p), i+1, web(p, "t")))
     first = k["images"][0]
     gallery = (
       '<div class="pg" data-gallery>'
-      '<div class="pg-main"><img src="%s" onerror="this.onerror=null;this.src=\'%s\'" alt="%s" />'
+      '<div class="pg-main"><img src="%s" fetchpriority="high" alt="%s" />'
       '<button class="pg-nav prev" aria-label="Previous">&lsaquo;</button>'
       '<button class="pg-nav next" aria-label="Next">&rsaquo;</button>'
       '<span class="pg-counter">1 / %d</span></div>'
       '<div class="pg-thumbs">%s</div></div>'
-      % (img_local(first), img_remote(first), esc(k["title"]), len(k["images"]), "".join(thumbs)))
+      % (web(first, "l"), esc(k["title"]), len(k["images"]), "".join(thumbs)))
 
     desc_html = "".join("<p>%s</p>" % p for p in desc)
     specs_html = "".join("<li><span>%s</span><strong>%s</strong></li>" % (esc(s[0]), esc(s[1])) for s in specs)

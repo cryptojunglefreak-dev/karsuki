@@ -245,6 +245,30 @@ for _l, _d in _sk.KIT.items():
     KITS_I18N.setdefault(_l, {})["skirts"] = _d
 for _l, _d in _sk.T.items():
     T.setdefault(_l, {}).update(_d)
+# homepage "restoration" hero (assets/hero-restore.js)
+_HERO_T = {
+ "en": ("Before", "After", "Every legend starts somewhere.", "Pressed steel. Scanned from an original 22B.",
+        "0.8 mm Zincore · hydraulic press · hidden flange welds", "Move", "Drag",
+        "Rusty old narrow-body Subaru Impreza coupe before restoration", "Restored blue Subaru Impreza 22B widebody with gold wheels"),
+ "ja": ("ビフォー", "アフター", "どんな伝説にも、始まりがある。", "プレス鋼板。実車の22Bをスキャン。",
+        "0.8mm Zincore · 油圧プレス · 隠しフランジ溶接", "動かす", "スワイプ",
+        "レストア前の錆びたナローボディのスバル・インプレッサ クーペ", "レストア後の青いスバル・インプレッサ 22B ワイドボディとゴールドホイール"),
+ "zh": ("改装前", "改装后", "每个传奇，都有起点。", "冲压钢板，扫描自原厂22B。",
+        "0.8mm Zincore · 液压冲压 · 隐藏式翻边焊接", "移动", "滑动",
+        "修复前锈迹斑斑的窄体斯巴鲁翼豹双门轿跑", "修复后的蓝色斯巴鲁翼豹22B宽体，配金色轮毂"),
+ "vi": ("Trước", "Sau", "Huyền thoại nào cũng có điểm khởi đầu.", "Thép dập. Quét từ chiếc 22B nguyên bản.",
+        "Zincore 0,8 mm · máy ép thủy lực · mối hàn gờ ẩn", "Di chuột", "Vuốt",
+        "Subaru Impreza coupe thân hẹp cũ kỹ, gỉ sét trước khi phục chế", "Subaru Impreza 22B widebody màu xanh sau phục chế, mâm vàng"),
+ "th": ("ก่อน", "หลัง", "ทุกตำนานมีจุดเริ่มต้น", "เหล็กปั๊มขึ้นรูป สแกนจาก 22B คันจริง",
+        "Zincore 0.8 มม. · ปั๊มไฮดรอลิก · ซ่อนรอยเชื่อมที่ขอบพับ", "เลื่อนเมาส์", "ปัด",
+        "Subaru Impreza คูเป้ตัวถังแคบคันเก่าขึ้นสนิมก่อนบูรณะ", "Subaru Impreza 22B ไวด์บอดี้สีน้ำเงินหลังบูรณะ ล้อสีทอง"),
+ "ko": ("비포", "애프터", "모든 전설에는 시작이 있다.", "프레스 강판. 실제 22B를 스캔했습니다.",
+        "0.8mm Zincore · 유압 프레스 · 숨김 플랜지 용접", "움직여 보세요", "밀어 보세요",
+        "복원 전 녹슨 내로우 바디 스바루 임프레자 쿠페", "복원을 마친 파란색 스바루 임프레자 22B 와이드바디와 골드 휠"),
+}
+for _l, _v in _HERO_T.items():
+    T.setdefault(_l, {}).update(dict(zip(
+        ("hrBefore", "hrAfter", "hrS1", "hrS2", "hrS2spec", "hrMove", "hrDrag", "hrAltBefore", "hrAltAfter"), _v)))
 _SPLIT_T = {"en": ("Only front", "Only rear"), "ja": ("フロントのみ", "リアのみ"), "zh": ("仅前翼子板", "仅后翼子板"),
             "vi": ("Chỉ vè trước", "Chỉ hông sau"), "th": ("เฉพาะแก้มหน้า", "เฉพาะบังโคลนหลัง"), "ko": ("프런트만", "리어만")}
 for _l, (_f, _r) in _SPLIT_T.items():
@@ -352,6 +376,7 @@ def render(lang, slug, *, title, desc, keywords, ogtype, ogimage, ogalt, jsonld,
     }
     for k, v in repl.items():
         doc = doc.replace(k, v)
+    doc = doc.replace("{{ROOT}}", page_url(lang, ""))   # also inside the cart drawer inserted above
     doc = TOKEN_RE.sub(lambda mm: t(lang, mm.group(1)), doc)
     return doc
 
@@ -570,26 +595,51 @@ def news_strip():
 
 def build_home(lang):
     hero = '''
-    <section class="hero" id="hero">
-      <div class="hero-bg" id="heroBg" style="background-image:url('/KARSUKI/subaru.jpg'), url('/KARSUKI/wrc-1.jpg'), url('https://www.zetongaraz.com/wp-content/uploads/2026/06/wrc-1.jpg');"></div>
-      <div class="hero-overlay"></div>
-      <div class="jp-vertical" aria-hidden="true">高性能・鋼板 <span class="jp-red">本物</span></div>
+    <section class="hero hero-r" id="hero">
+      <script>document.documentElement.classList.add("js");</script>
+      <div class="hr-media" data-after="/assets/hero/after{m}.{x}?v=1" data-map="/assets/hero/map.webp?v=1" data-alt-after="{{t:hrAltAfter}}">
+        <picture class="hr-poster">
+          <source media="(max-width: 880px)" type="image/webp" srcset="/assets/hero/before-m.webp?v=1" />
+          <source media="(max-width: 880px)" srcset="/assets/hero/before-m.jpg?v=1" />
+          <source type="image/webp" srcset="/assets/hero/before.webp?v=1" />
+          <img src="/assets/hero/before.jpg?v=1" width="1792" height="1008" alt="{{t:hrAltBefore}}" fetchpriority="high" />
+        </picture>
+        <div class="hr-divider" role="slider" tabindex="0" aria-label="{{t:hrBefore}} / {{t:hrAfter}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><span aria-hidden="true">&#8596;</span></div>
+      </div>
+      <div class="hr-shade" aria-hidden="true"></div>
       <span class="corner-mark tl" aria-hidden="true"></span>
       <span class="corner-mark tr" aria-hidden="true"></span>
-      <div class="container hero-content">
-        <p class="eyebrow reveal"><span class="tick"></span><span>{{t:heroEyebrow}}</span></p>
-        <h1 class="hero-title reveal">{{t:heroTitle}}</h1>
-        <p class="hero-sub reveal">{{t:heroSub}}</p>
-        <div class="hero-actions reveal">
+      <div class="container hr-content">
+        <div class="hr-stages">
+          <div class="hr-stage" data-stage="0">
+            <p class="eyebrow"><span class="tick"></span><span>{{t:hrBefore}}</span></p>
+            <p class="hr-line">{{t:hrS1}}</p>
+          </div>
+          <div class="hr-stage" data-stage="1">
+            <p class="hr-line">{{t:hrS2}}</p>
+            <p class="hr-spec">{{t:hrS2spec}}</p>
+          </div>
+          <div class="hr-stage" data-stage="2">
+            <p class="eyebrow"><span class="tick"></span><span>{{t:heroEyebrow}}</span></p>
+            <h1 class="hr-line">{{t:heroTitle}}</h1>
+          </div>
+        </div>
+        <div class="hero-actions">
           <a href="{{ROOT}}products/" class="btn btn-primary magnetic">{{t:exploreProducts}}</a>
           <a href="{{ROOT}}contact/" class="btn btn-ghost magnetic">{{t:contactUs}}</a>
         </div>
-        <div class="hero-meta reveal" aria-hidden="true"><span>01 · 製品</span><span class="dot"></span><span>0.8mm ZINCORE STEEL</span><span class="dot"></span><span>MADE FOR 22B · WRC</span></div>
+      </div>
+      <div class="hr-foot container">
+        <p class="hr-cue" aria-hidden="true"><span>&larr;</span> <span class="hr-cue-m">{{t:hrMove}}</span><span class="hr-cue-t">{{t:hrDrag}}</span> <span>&rarr;</span></p>
+        <div class="hr-bar" role="slider" tabindex="0" aria-label="{{t:hrBefore}} / {{t:hrAfter}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="hr-bl">{{t:hrBefore}}</span><span class="hr-track" aria-hidden="true"><i></i><b></b></span><span class="hr-bl">{{t:hrAfter}}</span>
+        </div>
       </div>
       <div class="hero-marquee" aria-hidden="true"><div class="marquee-track">
         <span>SUBARU 22B COUPE</span><span class="sep">&#10005;</span><span>IMPREZA WRC</span><span class="sep">&#10005;</span><span>ZETON GARAGE</span><span class="sep">&#10005;</span><span>0.8MM ZINCORE STEEL</span><span class="sep">&#10005;</span>
         <span>SUBARU 22B COUPE</span><span class="sep">&#10005;</span><span>IMPREZA WRC</span><span class="sep">&#10005;</span><span>ZETON GARAGE</span><span class="sep">&#10005;</span><span>0.8MM ZINCORE STEEL</span><span class="sep">&#10005;</span>
       </div></div>
+      <script src="/assets/hero-restore.js?v=1" defer></script>
     </section>'''
     products = '''
     <section class="products section" id="products">

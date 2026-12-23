@@ -51,6 +51,15 @@ That's **10 pages × 6 languages = 60 pages**, plus sitemap and robots.
 - Breadcrumbs + internal linking (related products) on product pages
 - `sitemap.xml` with per-URL language alternates, referenced from `robots.txt`
 
+## Homepage hero (rusty car -> finished 22B)
+
+- Code: `../assets/hero-restore.js`, styles at the end of `../assets/pages.css`, HTML in `build_home()`, texts in `_HERO_T` (6 languages) in `build.py`.
+- Images: `../assets/hero/`. To swap them, both photos must have the same size and framing. Then:
+  1. `pip3 install opencv-python numpy pillow` (once)
+  2. `python3 hero_images.py before.jpg after.jpg` (aligns them, makes desktop + phone versions and `map.webp`)
+  3. if the car sits elsewhere in the frame, adjust `CAR` / `MOBILE` at the top of `hero_images.py`, and `CAR_L`, `CAR_R`, `crop` in `hero-restore.js`
+  4. raise `?v=1` in the hero block of `build.py`, then Rebuild.
+
 ## Language switcher
 
 The flag menu now links to the **same page in the other language**

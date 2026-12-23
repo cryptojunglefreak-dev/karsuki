@@ -13,8 +13,12 @@ TRANSFER_DISCOUNT = 3
 
 # Orderable options per product: (key, price EUR after sale, label per language)
 OPTIONS = {
-  "wrc":     [("kit", 8910, {})],
-  "kit22b":  [("kit", 8010, {})],
+  "wrc":     [("kit", 8910, {"en":"Complete kit (front + rear)","ja":"フルキット（フロント＋リア）","zh":"全套（前+后）","vi":"Trọn bộ (trước + sau)","th":"ชุดเต็ม (หน้า + หลัง)","ko":"풀 키트 (프런트 + 리어)"}),
+              ("front", 3564, {"en":"Only front fenders","ja":"フロントフェンダーのみ","zh":"仅前翼子板","vi":"Chỉ vè trước","th":"เฉพาะแก้มหน้า","ko":"프런트 펜더만"}),
+              ("rear", 5346, {"en":"Only rear quarters","ja":"リアクォーターのみ","zh":"仅后翼子板","vi":"Chỉ hông sau","th":"เฉพาะบังโคลนหลัง","ko":"리어 쿼터만"})],
+  "kit22b":  [("kit", 8010, {"en":"Complete kit (front + rear)","ja":"フルキット（フロント＋リア）","zh":"全套（前+后）","vi":"Trọn bộ (trước + sau)","th":"ชุดเต็ม (หน้า + หลัง)","ko":"풀 키트 (프런트 + 리어)"}),
+              ("front", 3204, {"en":"Only front fenders","ja":"フロントフェンダーのみ","zh":"仅前翼子板","vi":"Chỉ vè trước","th":"เฉพาะแก้มหน้า","ko":"프런트 펜더만"}),
+              ("rear", 4806, {"en":"Only rear quarters","ja":"リアクォーターのみ","zh":"仅后翼子板","vi":"Chỉ hông sau","th":"เฉพาะบังโคลนหลัง","ko":"리어 쿼터만"})],
   "bumpers": [("front", 900, {"en":"Front bumper","ja":"フロントバンパー","zh":"前保险杠","vi":"Cản trước","th":"กันชนหน้า","ko":"프런트 범퍼"}),
               ("rear", 810, {"en":"Rear bumper","ja":"リアバンパー","zh":"后保险杠","vi":"Cản sau","th":"กันชนหลัง","ko":"리어 범퍼"}),
               ("both", 1710, {"en":"Front + rear bumper","ja":"フロント＋リアバンパー","zh":"前+后保险杠","vi":"Cản trước + sau","th":"กันชนหน้า + หลัง","ko":"프런트 + 리어 범퍼"})],
@@ -123,7 +127,7 @@ COMPANY = {
 }
 
 # Packed crate weight per option, kg (shipping tier = total order weight)
-WEIGHTS = {"wrc:kit": 75, "kit22b:kit": 70, "bumpers:front": 15, "bumpers:rear": 14,
+WEIGHTS = {"wrc:kit": 75, "wrc:front": 32, "wrc:rear": 48, "kit22b:kit": 70, "kit22b:front": 30, "kit22b:rear": 45, "bumpers:front": 15, "bumpers:rear": 14,
            "bumpers:both": 29, "wing:wing": 12, "fullset:set": 130,
            "skirts:set": 30}
 # Large (bulky) parts: big crates even when light. Their shipping gets a surcharge:

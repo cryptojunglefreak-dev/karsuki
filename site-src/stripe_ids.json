@@ -8,7 +8,11 @@
   "bumpers:both": "price_1UmUKW1zfbvXPZrLyXQWW7s7",
   "wing:wing": "price_1UmUKX1zfbvXPZrLy9zu6G8J",
   "fullset:set": "price_1UmUKY1zfbvXPZrLklW8PV0p",
-  "skirts:set": "price_1UmV9t1zfbvXPZrLHYJ0yBLy"
+  "skirts:set": "price_1UmV9t1zfbvXPZrLHYJ0yBLy",
+  "wrc:front": "price_1UpkVF1zfbvXPZrLEKRc3iYD",
+  "wrc:rear": "price_1UpkVG1zfbvXPZrLIB9Zi3f7",
+  "kit22b:front": "price_1UpkVH1zfbvXPZrLRL43tesY",
+  "kit22b:rear": "price_1UpkVI1zfbvXPZrLcor3WMR4"
  },
  "shipping": {
   "PL_0": "price_1Ul7HI1zfbvXPZrLW0pGZj4S",

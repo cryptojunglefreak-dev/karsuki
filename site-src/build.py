@@ -217,8 +217,8 @@ def shop_cfg(lang):
 # Numeric price data for JSON-LD offers (currency EUR) — discounted sale price.
 CURRENCY = "EUR"
 PRICE_DATA = {
-    "wrc":     {"price": "8910"},
-    "kit22b":  {"price": "8010"},
+    "wrc":     {"low": "3564", "high": "8910", "count": "3"},
+    "kit22b":  {"low": "3204", "high": "8010", "count": "3"},
     "bumpers": {"low": "810", "high": "900"},
     "wing":    {"price": "1530"},
     "fullset": {"price": "10350"},
@@ -231,7 +231,7 @@ def offers_ld(kid, url):
         return {"@type": "Offer", "priceCurrency": CURRENCY, "price": pd["price"],
                 "availability": "https://schema.org/InStock", "url": url}
     return {"@type": "AggregateOffer", "priceCurrency": CURRENCY,
-            "lowPrice": pd["low"], "highPrice": pd["high"], "offerCount": "2",
+            "lowPrice": pd["low"], "highPrice": pd["high"], "offerCount": pd.get("count", "2"),
             "availability": "https://schema.org/InStock", "url": url}
 
 # per-language kit translations (eyebrow, desc, specs) from kit-i18n.js
@@ -245,6 +245,10 @@ for _l, _d in _sk.KIT.items():
     KITS_I18N.setdefault(_l, {})["skirts"] = _d
 for _l, _d in _sk.T.items():
     T.setdefault(_l, {}).update(_d)
+_SPLIT_T = {"en": ("Only front", "Only rear"), "ja": ("フロントのみ", "リアのみ"), "zh": ("仅前翼子板", "仅后翼子板"),
+            "vi": ("Chỉ vè trước", "Chỉ hông sau"), "th": ("เฉพาะแก้มหน้า", "เฉพาะบังโคลนหลัง"), "ko": ("프런트만", "리어만")}
+for _l, (_f, _r) in _SPLIT_T.items():
+    T.setdefault(_l, {}).update({"onlyFront": _f, "onlyRear": _r})
 
 # =======================================================================
 # HELPERS
@@ -378,7 +382,24 @@ CARD_PRICE_ROWS = {
     "bumpers": [("Front", "€1,000", "€900"), ("Rear", "€900", "€810")],
 }
 
+# "only front / only rear" sub-prices for the fender kits: (key, old, new)
+SPLIT_PRICES = {
+    "wrc":    [("front", "€3,960", "€3,564"), ("rear", "€5,940", "€5,346")],
+    "kit22b": [("front", "€3,560", "€3,204"), ("rear", "€5,340", "€4,806")],
+}
+
+def split_html(kid, cls="card-split"):
+    rows = SPLIT_PRICES.get(kid)
+    if not rows:
+        return ""
+    return ('<span class="%s">' % cls) + "".join(
+        '<span class="cs-row"><span class="cs-l">{{t:only%s}}</span><span class="cs-o">%s</span><span class="cs-n">%s</span></span>'
+        % ("Front" if k == "front" else "Rear", esc(o), esc(n)) for k, o, n in rows) + '</span>'
+
 def card_price_html(kid):
+    if kid in SPLIT_PRICES:
+        return ('<span class="card-price card-price-split"><span class="cps-main"><span class="po">%s</span> <span class="pn">%s</span></span>%s</span>'
+                % (esc(PRICES[kid]), esc(PRICES_NEW[kid]), split_html(kid)))
     rows = CARD_PRICE_ROWS.get(kid)
     if kid not in SALE_KIDS:
         return '<span class="card-price"><span class="pn reg">%s</span></span>' % esc(PRICES_NEW[kid])
@@ -624,8 +645,11 @@ def transfer_price_html(kid):
     if len(opts) == 1:
         val = eur(rnd(opts[0][1]))
     else:
-        val = " · ".join("%s %s" % ("Front" if o[0] == "front" else "Rear", eur(rnd(o[1])))
-                         for o in opts if o[0] in ("front", "rear"))
+        if opts[0][0] == "kit":
+            val = eur(rnd(opts[0][1]))
+        else:
+            val = " · ".join("%s %s" % ("Front" if o[0] == "front" else "Rear", eur(rnd(o[1])))
+                             for o in opts if o[0] in ("front", "rear"))
     return ('<p class="pp-transfer reveal"><span class="ptr-v">%s</span> {{t:transferWord}} '
             '<span class="ptr-tag">&#8722;%d%%</span></p>' % (val, d))
 
@@ -981,6 +1005,7 @@ def build_product(lang, kid):
     else:
         priceline = ('<p class="pp-price reveal"><span class="pl">{{t:priceLabel}}</span> <span class="pv">%s</span> <span class="ptag is-new">{{t:newTag}}</span></p>'
                      % esc(PRICES_NEW[kid]))
+    priceline += split_html(kid, "pp-split reveal")
     content = content.replace('[[PRICELINE]]', priceline)
     _sp = SEO.PRODUCTS.get(lang, {}).get(kid)
     content = content.replace('[[H1SUB]]', ('<span class="pp-sub">%s</span>' % esc(_sp[0])) if (_sp and _sp[0]) else '')

@@ -1,0 +1,228 @@
+{
+ "v": 1,
+ "items": {
+  "wrc:kit": {
+   "name": "WRC Body Kit — Complete kit (front + rear)",
+   "price": 8910,
+   "kg": 75,
+   "stripePrice": "price_1UmUKS1zfbvXPZrLZGWMFCiU"
+  },
+  "wrc:front": {
+   "name": "WRC Body Kit — Only front fenders",
+   "price": 3564,
+   "kg": 32,
+   "stripePrice": "price_1UpkVF1zfbvXPZrLEKRc3iYD"
+  },
+  "wrc:rear": {
+   "name": "WRC Body Kit — Only rear quarters",
+   "price": 5346,
+   "kg": 48,
+   "stripePrice": "price_1UpkVG1zfbvXPZrLIB9Zi3f7"
+  },
+  "kit22b:kit": {
+   "name": "22B Body Kit — Complete kit (front + rear)",
+   "price": 8010,
+   "kg": 70,
+   "stripePrice": "price_1UmUKT1zfbvXPZrLJ5fAg8vv"
+  },
+  "kit22b:front": {
+   "name": "22B Body Kit — Only front fenders",
+   "price": 3204,
+   "kg": 30,
+   "stripePrice": "price_1UpkVH1zfbvXPZrLRL43tesY"
+  },
+  "kit22b:rear": {
+   "name": "22B Body Kit — Only rear quarters",
+   "price": 4806,
+   "kg": 45,
+   "stripePrice": "price_1UpkVI1zfbvXPZrLcor3WMR4"
+  },
+  "bumpers:front": {
+   "name": "22B Bumpers — Front bumper",
+   "price": 900,
+   "kg": 15,
+   "stripePrice": "price_1UmUKU1zfbvXPZrL3iAh0qLH"
+  },
+  "bumpers:rear": {
+   "name": "22B Bumpers — Rear bumper",
+   "price": 810,
+   "kg": 14,
+   "stripePrice": "price_1UmUKV1zfbvXPZrLWFdsoFUR"
+  },
+  "bumpers:both": {
+   "name": "22B Bumpers — Front + rear bumper",
+   "price": 1710,
+   "kg": 29,
+   "stripePrice": "price_1UmUKW1zfbvXPZrLyXQWW7s7"
+  },
+  "wing:wing": {
+   "name": "22B Wing",
+   "price": 1530,
+   "kg": 12,
+   "stripePrice": "price_1UmUKX1zfbvXPZrLy9zu6G8J"
+  },
+  "fullset:set": {
+   "name": "22B Full Set",
+   "price": 10350,
+   "kg": 130,
+   "stripePrice": "price_1UmUKY1zfbvXPZrLklW8PV0p"
+  },
+  "skirts:set": {
+   "name": "22B Side Skirts",
+   "price": 800,
+   "kg": 30,
+   "stripePrice": "price_1UmV9t1zfbvXPZrLHYJ0yBLy"
+  }
+ },
+ "zones": {
+  "PL": [
+   "PL"
+  ],
+  "EU1": [
+   "DE",
+   "CZ",
+   "SK",
+   "AT",
+   "LT",
+   "LV",
+   "EE",
+   "HU",
+   "DK",
+   "NL",
+   "BE",
+   "LU"
+  ],
+  "EU2": [
+   "FR",
+   "IT",
+   "ES",
+   "PT",
+   "IE",
+   "SE",
+   "FI",
+   "GR",
+   "RO",
+   "BG",
+   "HR",
+   "SI",
+   "CY",
+   "MT"
+  ],
+  "EUX": [
+   "GB",
+   "CH",
+   "NO",
+   "IS",
+   "LI"
+  ],
+  "ASIA": [
+   "JP",
+   "KR",
+   "CN",
+   "HK",
+   "TW",
+   "SG",
+   "TH",
+   "MY",
+   "VN",
+   "PH",
+   "ID",
+   "MO",
+   "BN"
+  ],
+  "ME": [
+   "AE",
+   "SA",
+   "QA",
+   "KW",
+   "BH",
+   "OM",
+   "IL"
+  ],
+  "NA": [
+   "US",
+   "CA"
+  ],
+  "OC": [
+   "AU",
+   "NZ"
+  ],
+  "ROW": [
+   "IN",
+   "TR",
+   "ZA",
+   "BR",
+   "MX",
+   "CL"
+  ]
+ },
+ "rates": {
+  "PL": [
+   50,
+   75,
+   125,
+   190
+  ],
+  "EU1": [
+   115,
+   175,
+   290,
+   415
+  ],
+  "EU2": [
+   165,
+   240,
+   375,
+   550
+  ],
+  "EUX": [
+   225,
+   325,
+   525,
+   750
+  ],
+  "ASIA": [
+   500,
+   815,
+   1250,
+   1815
+  ],
+  "ME": [
+   475,
+   750,
+   1190,
+   1690
+  ],
+  "NA": [
+   565,
+   940,
+   1375,
+   2000
+  ],
+  "OC": [
+   625,
+   1000,
+   1565,
+   2250
+  ],
+  "ROW": [
+   690,
+   1125,
+   1750,
+   2500
+  ]
+ },
+ "tiers": [
+  20,
+  50,
+  100,
+  200
+ ],
+ "bulky": [
+  "bumpers:front",
+  "bumpers:rear",
+  "bumpers:both",
+  "skirts:set"
+ ],
+ "surcharge": 30
+}

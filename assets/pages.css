@@ -319,3 +319,15 @@ html.cart-lock, html.cart-lock body { overflow: hidden; }
 
 /* Japanese product name under the H1 (/ja/ product pages) */
 .pp-title .pp-sub { display: block; margin-top: 10px; font-family: "Noto Sans JP", "Inter", sans-serif; font-size: .38em; font-weight: 700; letter-spacing: .02em; line-height: 1.35; color: #cfd2d8; text-transform: none; }
+/* fender kits: only front / only rear sub-prices */
+.card-foot .card-price.card-price-split { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.card-price-split .cps-main { display: inline-flex; align-items: baseline; gap: 8px; }
+.card-split, .pp-split { display: flex; flex-direction: column; gap: 2px; }
+.card-split .cs-row, .pp-split .cs-row { display: inline-flex; align-items: baseline; gap: 7px; font-family: "Oswald", var(--font-head, sans-serif); line-height: 1.25; }
+.card-split .cs-l, .pp-split .cs-l { font-weight: 400; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #cfd2d8; min-width: 84px; }
+.card-split .cs-o, .pp-split .cs-o { font-weight: 400; font-size: .74rem; color: var(--muted, #8a8d94); text-decoration: line-through; opacity: .8; }
+.card-split .cs-n, .pp-split .cs-n { font-weight: 600; font-size: .95rem; letter-spacing: .03em; color: var(--red, #d30000); }
+.product-page .pp-split { margin: -10px 0 22px; gap: 4px; }
+.product-page .pp-split .cs-l { font-size: .78rem; min-width: 110px; }
+.product-page .pp-split .cs-o { font-size: .9rem; }
+.product-page .pp-split .cs-n { font-size: 1.2rem; }

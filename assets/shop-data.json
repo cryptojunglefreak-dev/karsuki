@@ -2,16 +2,40 @@
  "v": 1,
  "items": {
   "wrc:kit": {
-   "name": "WRC Body Kit",
+   "name": "WRC Body Kit — Complete kit (front + rear)",
    "price": 8910,
    "kg": 75,
    "stripePrice": "price_1UmUKS1zfbvXPZrLZGWMFCiU"
   },
+  "wrc:front": {
+   "name": "WRC Body Kit — Only front fenders",
+   "price": 3564,
+   "kg": 32,
+   "stripePrice": "price_1UpkVF1zfbvXPZrLEKRc3iYD"
+  },
+  "wrc:rear": {
+   "name": "WRC Body Kit — Only rear quarters",
+   "price": 5346,
+   "kg": 48,
+   "stripePrice": "price_1UpkVG1zfbvXPZrLIB9Zi3f7"
+  },
   "kit22b:kit": {
-   "name": "22B Body Kit",
+   "name": "22B Body Kit — Complete kit (front + rear)",
    "price": 8010,
    "kg": 70,
    "stripePrice": "price_1UmUKT1zfbvXPZrLJ5fAg8vv"
+  },
+  "kit22b:front": {
+   "name": "22B Body Kit — Only front fenders",
+   "price": 3204,
+   "kg": 30,
+   "stripePrice": "price_1UpkVH1zfbvXPZrLRL43tesY"
+  },
+  "kit22b:rear": {
+   "name": "22B Body Kit — Only rear quarters",
+   "price": 4806,
+   "kg": 45,
+   "stripePrice": "price_1UpkVI1zfbvXPZrLcor3WMR4"
   },
   "bumpers:front": {
    "name": "22B Bumpers — Front bumper",

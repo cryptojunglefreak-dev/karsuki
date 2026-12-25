@@ -6,7 +6,8 @@ CART_WORKER_URL: paste the address of the Cloudflare Worker here
 Empty = the cart is hidden and the site works as before (Buy now links + order form)."""
 
 SHOP_URL = "https://shop.karsuki.com"   # merch / gadget shop (Shopify)
-# "Gadget Shop" button in the header / phone menu. False = no link yet, shows "coming soon".
+# All links to the gadget shop: header button, phone menu, homepage card, footer.
+# False = no links yet, everything shows "coming soon".
 # When the shop is ready: change to True and run build.py.
 GADGET_SHOP_READY = False
 CART_WORKER_URL = "https://karsuki-cart.cool-silence-cd66.workers.dev"

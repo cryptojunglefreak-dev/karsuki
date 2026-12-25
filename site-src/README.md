@@ -68,7 +68,7 @@ That's **10 pages × 6 languages = 60 pages**, plus sitemap and robots.
 
 ## Gadget Shop button
 
-`cart_i18n.py`: change `GADGET_SHOP_READY = False` to `True` and Rebuild; the header button and phone menu then link to the shop.
+`cart_i18n.py`: change `GADGET_SHOP_READY = False` to `True` and Rebuild; the header button, phone menu, homepage card and footer then link to the shop.
 
 ## Language switcher
 

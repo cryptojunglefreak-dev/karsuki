@@ -429,3 +429,31 @@ html:not(.js) .hr-stage:not([data-stage="2"]) { display: none; }
 .product-card .card-foot .card-price { grid-column: 1 / -1; grid-row: 1; align-self: start; justify-self: start; }
 .product-card .card-foot .card-cta { grid-column: 1; grid-row: 2; justify-self: start; margin: 0; }
 .product-card .card-foot .card-buy { grid-column: 2; grid-row: 2; justify-self: end; }
+
+/* ---- Polish pass: readable small text, tighter rhythm, even stats, calmer cards ---- */
+:root { --muted: #a4a7ae; }
+.products.section:where(:not(.subpage)), .why.section, .gallery.section, .gallery.section + .contact.section { padding-block: clamp(54px, 7vw, 96px); }
+.section-head { margin-bottom: clamp(32px, 4.4vw, 54px); }
+.section-title { text-wrap: balance; }
+.section-lead, .about-copy p { text-wrap: pretty; }
+.about-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.about-stats li { padding-inline: 20px; border-left: 1px solid var(--line); }
+.about-stats li:first-child { padding-left: 0; border-left: 0; }
+.about-stats strong { font-variant-numeric: tabular-nums; line-height: 1.15; }
+.about-stats span { line-height: 1.45; margin-top: 4px; }
+.product-card .card-cta { color: #e9eaed; }
+.product-card .card-cta:hover, .product-card:hover .card-cta { color: #ff4a4a; }
+.product-card { transition: transform .45s var(--ease), border-color .45s var(--ease), box-shadow .45s var(--ease); }
+.product-card:hover { transform: translateY(-4px); }
+.why-card.has-bg::after { opacity: .42; transition: opacity .5s var(--ease); }
+.why-card.has-bg:hover::after { opacity: .58; }
+.why-card p { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #ff3b3b; outline-offset: 3px; }
+@media (max-width: 560px) {
+  .about-stats li { padding-inline: 12px; }
+  .about-stats strong { font-size: 1.6rem; }
+  .about-stats span { font-size: .74rem; }
+}
+@media (prefers-reduced-motion: reduce) { .product-card:hover { transform: none; } }
+:lang(ja) .section-title, :lang(zh) .section-title, :lang(th) .section-title { text-wrap: wrap; }
+:lang(ja) .section-title { word-break: auto-phrase; }

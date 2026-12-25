@@ -336,6 +336,9 @@ def gadget_btn():
         return '<a href="%s/" class="btn btn-sm btn-primary nav-cta">{{t:gadgetShop}}</a>' % CI.SHOP_URL
     return '<button type="button" class="btn btn-sm btn-primary nav-cta is-soon" aria-disabled="true" data-soon="{{t:soonBadge}}">{{t:gadgetShop}}</button>'
 
+def gadget_footer():
+    return '<a href="%s/">KARSUKI Shop – T-shirts, hoodies, hats &amp; air fresheners</a>' % CI.SHOP_URL if CI.GADGET_SHOP_READY else ""
+
 def gadget_menu():
     if CI.GADGET_SHOP_READY:
         return '<a href="%s/">{{t:gadgetShop}}</a>' % CI.SHOP_URL
@@ -397,6 +400,7 @@ def render(lang, slug, *, title, desc, keywords, ogtype, ogimage, ogalt, jsonld,
         "{{ROOT}}": page_url(lang, ""),
         "{{GADGETBTN}}": gadget_btn(),
         "{{GADGETMENU}}": gadget_menu(),
+        "{{GADGETFOOT}}": gadget_footer(),
         "{{LANGSWITCH}}": lang_switch(lang, slug),
         "{{SHOPCFG}}": shop_cfg(lang),
         "{{LEGAL}}": legal_footer(lang),
@@ -616,7 +620,7 @@ def news_strip():
       + (('<a class="news-card news-card-link reveal" href="%s" target="_blank" rel="noopener">'
           '<span class="news-badge">{{t:shopOpenBadge}}</span>'
           '<h3>{{t:shopOpenTitle}}</h3><p>{{t:shopOpenText}}</p>'
-          '<span class="news-cta">{{t:shopCta}} <span aria-hidden="true">&rarr;</span></span></a>' % CI.SHOP_URL) if getattr(CI, "SHOP_URL", "") else
+          '<span class="news-cta">{{t:shopCta}} <span aria-hidden="true">&rarr;</span></span></a>' % CI.SHOP_URL) if CI.GADGET_SHOP_READY else
       ('<div class="news-card reveal is-soon"><span class="news-badge soon">{{t:soonBadge}}</span>'
       '<h3>{{t:shopTitle}}</h3><p>{{t:shopText}}</p>'
       '<span class="news-loader" aria-hidden="true"><span class="soon-loader-track"><span class="soon-loader-fill"></span></span></span></div>')) +
@@ -701,7 +705,7 @@ def build_home(lang):
          "areaServed":["JP","TH","SG","MY","HK","TW","KR","CN","VN","PH","ID","AU","NZ","US","GB","DE","PL"],
          "address":{"@type":"PostalAddress","streetAddress":"Mszczonowska 35","postalCode":"05-555","addressLocality":"Tarczyn","addressCountry":"PL"},
          "contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"info@karsuki.com","availableLanguage":["en","ja","zh","ko","th","vi","pl"]},
-         "sameAs":["https://www.instagram.com/karsukiworks/","https://shop.karsuki.com/"]},
+         "sameAs":["https://www.instagram.com/karsukiworks/"] + ([CI.SHOP_URL + "/"] if CI.GADGET_SHOP_READY else [])},
         {"@context":"https://schema.org","@type":"WebSite","name":"KARSUKI","url":DOMAIN+"/","inLanguage":LANG_META[lang]["hl"]},
     ]
     jsonld = "\n".join(jsonld_script(o) for o in ld)
